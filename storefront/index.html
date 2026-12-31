@@ -2,70 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Local Business Spotlight</title>
 <style>
   html, body {
     margin: 0;
-    padding: 0;
-    width: 100%;
-    box-sizing: border-box;
-    background: transparent;
-    overflow-x: hidden;
-  }
-
-  .mw-wrap {
-    --gold: #f3d84d;
-    --navy: #16203a;
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 12px;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "stage" "controls" "card";
-    gap: clamp(12px, 2vw, 18px);
-    font-family: "DM Sans", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-
-  .mw-stage {
-    grid-area: stage;
-    justify-self: center;
-    position: relative;
-    width: min(100%, 560px);
-    aspect-ratio: 4 / 5;
+    height: 100%;
     overflow: hidden;
-    border-radius: clamp(12px, 2vw, 18px);
+    background: #182233;
+  }
+
+  /* ---------- full-screen stage ---------- */
+  .mw {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
     background: #182233;
     cursor: crosshair;
     user-select: none;
     touch-action: pan-y;
-    container-type: inline-size;
+    container-type: size;
     --x: 50%;
     --y: 50%;
+    --gold: #f3d84d;
+    --navy: #16203a;
+    font-family: "DM Sans", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
   }
   .mw-layer { position: absolute; inset: 0; pointer-events: none; }
-  .mw-layer svg { display: block; width: 100%; height: 100%; }
+  .mw-layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
+  /* ---------- spotlight (sizes are relative to the screen) ---------- */
   .mw-lit {
     clip-path: circle(0px at var(--x) var(--y));
     transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .mw-stage.hover .mw-lit {
-    clip-path: circle(22cqw at var(--x) var(--y));
+  .mw.hover:not(.open) .mw-lit {
+    clip-path: circle(24cqmin at var(--x) var(--y));
     transition: clip-path 0.06s linear;
   }
-  .mw-wrap.open .mw-lit {
-    clip-path: circle(90cqw at 50% 50%);
+  .mw.open .mw-lit {
+    clip-path: circle(150cqmax at 50% 50%);
     transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .mw-ring {
     position: absolute;
     left: var(--x);
     top: var(--y);
-    width: 44cqw;
-    height: 44cqw;
+    width: 48cqmin;
+    height: 48cqmin;
     transform: translate(-50%, -50%) scale(0.6);
     border: 3px solid var(--gold);
     border-radius: 50%;
@@ -74,19 +58,23 @@
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
-  .mw-stage.hover .mw-ring {
+  .mw.hover:not(.open) .mw-ring {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
 
-  .mw-controls {
-    grid-area: controls;
-    width: min(100%, 560px);
-    justify-self: center;
+  /* ---------- top controls ---------- */
+  .mw-hud {
+    position: absolute;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
+    width: 92%;
     text-align: center;
   }
   .mw-btn {
@@ -96,7 +84,7 @@
     border-radius: 999px;
     padding: 0.7em 1.6em;
     font: inherit;
-    font-size: clamp(12px, 1.3vw, 14px);
+    font-size: clamp(12px, 1.4vmin + 6px, 15px);
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -106,43 +94,44 @@
   }
   .mw-btn:hover { transform: translateY(-2px); }
   .mw-btn:focus-visible { outline: 3px solid #3452ff; outline-offset: 3px; }
-  .mw-wrap.open .mw-btn { background: var(--gold); color: var(--navy); }
+  .mw.open .mw-btn { background: var(--gold); color: var(--navy); }
   .mw-hint {
     margin: 0;
-    font-size: clamp(12px, 1.3vw, 14px);
-    font-weight: 600;
-    color: #334155;
-    max-width: 44ch;
+    font-size: clamp(12px, 1.3vmin + 5px, 15px);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
   }
 
-  .mw-card-wrap {
-    grid-area: card;
-    width: min(100%, 560px);
-    justify-self: center;
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .mw-wrap.open .mw-card-wrap { grid-template-rows: 1fr; }
+  /* ---------- bottom card (appears when the spotlight opens) ---------- */
   .mw-card {
-    min-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-  .mw-wrap.open .mw-card { opacity: 1; }
-  .mw-card-body {
-    background: var(--navy);
-    color: #fff;
+    position: absolute;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 6;
+    width: min(92%, 620px);
+    background: rgba(22, 32, 58, 0.95);
     border: 2.5px solid var(--gold);
     border-radius: 16px;
-    padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 24px);
+    padding: clamp(14px, 2vmin, 20px) clamp(16px, 2.4vmin, 24px);
+    color: #fff;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    text-align: left;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .mw.open .mw-card {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .mw-card-text { min-width: 0; flex: 1 1 280px; }
   .mw-badge {
     display: inline-block;
     background: #7ed957;
@@ -153,28 +142,28 @@
     text-transform: uppercase;
     padding: 4px 10px;
     border-radius: 999px;
+    margin-bottom: 6px;
   }
   .mw-title {
-    margin: 2px 0 0;
-    font-size: clamp(17px, 2vw, 22px);
+    margin: 0;
+    font-size: clamp(18px, 2.2vmin + 6px, 24px);
     font-weight: 800;
     line-height: 1.2;
   }
   .mw-copy {
-    margin: 0;
-    font-size: clamp(13px, 1.4vw, 15px);
+    margin: 4px 0 0;
+    font-size: clamp(13px, 1.4vmin + 4px, 15px);
     color: #dbe6ff;
-    line-height: 1.5;
+    line-height: 1.45;
   }
   .mw-cta {
-    margin-top: 8px;
     background: #fb731f;
     color: #fff;
     text-decoration: none;
     border: 2px solid #fff;
     border-radius: 999px;
     padding: 0.6em 1.3em;
-    font-size: clamp(12px, 1.3vw, 14px);
+    font-size: clamp(12px, 1.3vmin + 4px, 14px);
     font-weight: 800;
     white-space: nowrap;
     transition: background 0.2s ease, transform 0.15s ease;
@@ -182,72 +171,37 @@
   .mw-cta:hover { background: #3452ff; transform: translateY(-1px); }
   .mw-cta:focus-visible { outline: 3px solid #3452ff; outline-offset: 3px; }
 
-  @media (min-width: 1024px) {
-    .mw-wrap {
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
-      grid-template-areas:
-        "stage card"
-        "controls card";
-      align-items: start;
-      column-gap: 40px;
-    }
-    .mw-stage {
-      width: min(100%, 560px);
-    }
-    .mw-card-wrap {
-      width: 100%;
-      align-self: center;
-      grid-template-rows: 1fr;
-    }
-    .mw-card { opacity: 1; }
-    .mw-title { font-size: clamp(20px, 1.8vw, 24px); }
-  }
-
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .mw-stage { width: min(100%, 520px); }
-    .mw-controls, .mw-card-wrap { width: min(100%, 520px); }
-  }
-
   @media (max-width: 639px) {
-    .mw-wrap { gap: 12px; }
-    .mw-stage { width: 100%; }
-    .mw-controls, .mw-card-wrap { width: 100%; }
-    .mw-btn { padding: 0.65em 1.3em; }
-    .mw-card-body { padding: 14px 16px; }
+    .mw-card { padding: 14px 16px; }
+    .mw-hud { gap: 6px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mw-lit, .mw-ring, .mw-card, .mw-card-wrap, .mw-btn, .mw-cta {
-      transition: none !important;
-    }
+    .mw-lit, .mw-ring, .mw-card, .mw-btn, .mw-cta { transition: none !important; }
   }
 </style>
 </head>
 <body>
 
-<div class="mw-wrap" id="mwWrap">
-  <div class="mw-stage" id="mwStage">
-    <div class="mw-layer" id="mwBase" aria-hidden="true"></div>
-    <div class="mw-layer mw-lit" id="mwLit" aria-hidden="true"></div>
-    <div class="mw-ring" aria-hidden="true"></div>
-  </div>
+<main class="mw" id="mw">
+  <div class="mw-layer" id="mwBase" aria-hidden="true"></div>
+  <div class="mw-layer mw-lit" id="mwLit" aria-hidden="true"></div>
+  <div class="mw-ring" aria-hidden="true"></div>
 
-  <div class="mw-controls">
-    <button class="mw-btn" id="mwBtn" type="button" aria-expanded="false" aria-controls="mwStage">Shine the spotlight</button>
+  <div class="mw-hud">
+    <button class="mw-btn" id="mwBtn" type="button" aria-expanded="false">Shine the spotlight</button>
     <p class="mw-hint" id="mwHint">Move your cursor over the street, or click to reveal it all.</p>
   </div>
 
-  <div class="mw-card-wrap">
-    <div class="mw-card">
-      <div class="mw-card-body">
-        <span class="mw-badge">Local Business Spotlight</span>
-        <h3 class="mw-title">Your Featured Business</h3>
-        <p class="mw-copy">Every local shop brings warmth, craft, and life to our neighborhood. Replace this text with the business you are spotlighting.</p>
-        <a class="mw-cta" href="https://mileswalkedthriftcollaborative.org/resources/" target="_top">Explore Resources Hub</a>
-      </div>
+  <div class="mw-card">
+    <div class="mw-card-text">
+      <span class="mw-badge">Local Business Spotlight</span>
+      <h3 class="mw-title">Your Featured Business</h3>
+      <p class="mw-copy">Every local shop brings warmth, craft, and life to our neighborhood. Replace this text with the business you are spotlighting.</p>
     </div>
+    <a class="mw-cta" href="/resources/">Explore Resources Hub</a>
   </div>
-</div>
+</main>
 
 <script>
 (function () {
@@ -296,7 +250,7 @@
     const out = [];
 
     out.push(`<defs>
-      <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="sky${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000">
         <stop offset="0" stop-color="${k("#c4b6e0")}"/>
         <stop offset="0.6" stop-color="${k("#f3e4ea")}"/>
         <stop offset="1" stop-color="${k("#f6e6d4")}"/>
@@ -314,10 +268,12 @@
         <rect x="24" y="11" width="13" height="7" rx="3" fill="${k("#dde3eb")}" stroke="${k("#9aa5b3")}" stroke-width="1"/>
       </pattern>
     </defs>`);
-    out.push(`<rect width="800" height="1000" fill="url(#sky${id})"/>`);
+
+    // Sky extends past the artboard so wide screens never show empty edges
+    out.push(`<rect x="-900" y="-900" width="2600" height="1900" fill="url(#sky${id})"/>`);
     if (lit) out.push(`<circle cx="720" cy="80" r="130" fill="url(#glow${id})"/>`);
 
-    /* ===== BAKERY (x 0–200) ===== */
+    /* ===== BAKERY (x 0–196) ===== */
     out.push(R(0, 230, 200, 290, "#a7b9e0"));
     out.push(R(-6, 218, 212, 14, "#f7f1e6"));
     out.push(R(0, 520, 200, 360, "#d9634a"));
@@ -365,7 +321,7 @@
       out.push(E(198 + rnd() * 6, y, 7, 4, i % 2 ? "#5f8f5a" : "#7aa872"));
     }
     out.push(R(200, 560, 130, 36, "#fff7ea", `stroke="${k("#d9c6b0")}" stroke-width="1"`));
-    out.push(T(265, 583, "Portobello Café", `text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="${k("#7a3b5a")}"`));
+    out.push(T(265, 584, "Portobello Café", `text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="17" fill="${k("#7a3b5a")}"`));
     for (let i = 0; i < 6; i++) {
       const f = i % 2 ? "#fdf4ea" : "#e0557f";
       out.push(R(204 + i * 21.7, 598, 21.7, 24, f));
@@ -377,7 +333,7 @@
     out.push(R(276, 740, 42, 140, "#e97fa5"));
     out.push(C(297, 790, 11, "#5f8f5a"), C(297, 790, 7, "#e97fa5"));
     out.push(R(281, 832, 32, 14, "#ffffff"));
-    out.push(T(297, 843, "OPEN", `text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="${k("#16203a")}"`));
+    out.push(T(297, 843, "OPEN", `text-anchor="middle" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="${k("#16203a")}"`));
 
     /* ===== BOOKSHOP (x 350–540) ===== */
     out.push(R(346, 140, 198, 14, "#1b2a44"));
@@ -389,7 +345,7 @@
     for (let x = 384; x <= 508; x += 10) out.push(L(x, 316, x, 332, "#111111", 2));
     out.push(R(380, 332, 130, 3, "#111111"));
     out.push(R(366, 380, 158, 40, "#2c3e5e", `stroke="${k("#e8c35a")}" stroke-width="2"`));
-    out.push(T(445, 407, "BOOKSHOP", `text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="3" fill="${k("#e8c35a")}"`));
+    out.push(T(445, 407, "BOOKSHOP", `text-anchor="middle" font-family="Georgia, serif" font-size="21" font-weight="700" letter-spacing="3" fill="${k("#e8c35a")}"`));
     out.push(R(366, 432, 134, 330, "#1a2638"));
     const bk = ["#e8c35a", "#c94d4d", "#7ed957", "#f0a3c0", "#f5efe0", "#3452ff", "#8b5e3c"];
     for (let row = 0; row < 7; row++) {
@@ -424,14 +380,14 @@
       out.push(C(bx, by, 1.6, "#e6738e"));
     }
     out.push(R(590, 372, 120, 20, "#1a2638"));
-    out.push(T(650, 386, "PORTOBELLO ROAD W11", `text-anchor="middle" font-family="Arial, sans-serif" font-size="8" letter-spacing="1" fill="${k("#ffffff")}"`));
+    out.push(T(650, 386, "PORTOBELLO ROAD W11", `text-anchor="middle" font-family="Arial, sans-serif" font-size="10" letter-spacing="1" fill="${k("#ffffff")}"`));
     for (let i = 0; i < 11; i++) {
       const x = 562 + i * 18;
       out.push(C(x, 508, 7, i % 2 ? "#e6738e" : "#f5a6ba"));
       out.push(E(x + 4, 504, 4, 2, "#5f8f5a"));
     }
     out.push(R(560, 514, 200, 40, "#d6ead2"));
-    out.push(T(660, 541, "THE FLORIST", `text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="2" fill="${k("#2d4a36")}"`));
+    out.push(T(660, 541, "THE FLORIST", `text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="2" fill="${k("#2d4a36")}"`));
     for (let i = 0; i < 10; i++) {
       const f = i % 2 ? "#fff8ef" : "#324e6e";
       out.push(R(548 + i * 24.4, 556, 24.4, 26, f));
@@ -448,10 +404,16 @@
     out.push(R(716, 740, 34, 140, "#7d93a8"));
     out.push(C(744, 812, 2, "#d9b97e"));
 
-    /* ===== STREET ===== */
-    out.push(R(0, 880, 800, 22, "#ece6dc"));
-    out.push(R(0, 900, 800, 3, "#b4bcc8"));
-    out.push(`<rect y="903" width="800" height="97" fill="url(#cob${id})"/>`);
+    /* ===== SEAMS: dark shadows between buildings so each reads as its own block ===== */
+    out.push(R(195, 200, 7, 680, "#1d2433", 'opacity="0.35"'));
+    out.push(R(325, 200, 7, 680, "#1d2433", 'opacity="0.35"'));
+    out.push(R(345, 150, 7, 730, "#1d2433", 'opacity="0.35"'));
+    out.push(R(534, 200, 7, 680, "#1d2433", 'opacity="0.35"'));
+
+    /* ===== STREET (extends past the artboard) ===== */
+    out.push(R(-900, 880, 2600, 22, "#ece6dc"));
+    out.push(R(-900, 900, 2600, 3, "#b4bcc8"));
+    out.push(`<rect x="-900" y="903" width="2600" height="1400" fill="url(#cob${id})"/>`);
 
     if (lit) out.push(`<circle cx="338" cy="366" r="70" fill="url(#glow${id})"/>`);
     out.push(R(335, 360, 6, 520, "#3a3f4a"));
@@ -466,7 +428,7 @@
     out.push(C(300, 898, 22, "#222222"), C(300, 898, 8, "#cccccc"));
     out.push(C(530, 898, 22, "#222222"), C(530, 898, 8, "#cccccc"));
     out.push(R(390, 868, 70, 18, "#ffffff", `stroke="${k("#222222")}" stroke-width="1.5"`));
-    out.push(T(425, 881, "J11 LDN", `text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="${k("#111111")}"`));
+    out.push(T(425, 881, "J11 LDN", `text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="${k("#111111")}"`));
     out.push(C(592, 860, 5, lit ? "#fff5c0" : "#dddddd"));
 
     out.push(table(110, 940, k));
@@ -485,67 +447,68 @@
         `transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"`));
     }
 
-    return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${out.join("")}</svg>`;
+    return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${out.join("")}</svg>`;
   }
 
-  /* ---------- mount + interaction ---------- */
-  const wrap = document.getElementById("mwWrap");
-  const stage = document.getElementById("mwStage");
+  /* ---------- mount ---------- */
+  const mw = document.getElementById("mw");
   const btn = document.getElementById("mwBtn");
   const hint = document.getElementById("mwHint");
   document.getElementById("mwBase").innerHTML = scene(false);
   document.getElementById("mwLit").innerHTML = scene(true);
 
+  // Portrait screens (phones, tablets held upright) fill edge to edge by cropping the sides slightly.
+  // Landscape screens show the whole scene, with the sky and street continuing past the edges.
+  function fit() {
+    const portrait = mw.clientWidth / mw.clientHeight < 0.8;
+    const mode = portrait ? "xMidYMid slice" : "xMidYMid meet";
+    mw.querySelectorAll("svg").forEach((s) => s.setAttribute("preserveAspectRatio", mode));
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  /* ---------- interaction ---------- */
   let pressed = false;
-  const isOpen = () => wrap.classList.contains("open");
+  const isOpen = () => mw.classList.contains("open");
 
   function moveSpot(e) {
-    const r = stage.getBoundingClientRect();
-    stage.style.setProperty("--x", (e.clientX - r.left) + "px");
-    stage.style.setProperty("--y", (e.clientY - r.top) + "px");
-    stage.classList.add("hover");
+    mw.style.setProperty("--x", e.clientX + "px");
+    mw.style.setProperty("--y", e.clientY + "px");
+    mw.classList.add("hover");
   }
 
-  stage.addEventListener("pointermove", (e) => {
+  mw.addEventListener("pointermove", (e) => {
     if (isOpen()) return;
     if (e.pointerType === "mouse" || pressed) moveSpot(e);
   });
-  stage.addEventListener("pointerleave", () => {
-    if (!isOpen()) stage.classList.remove("hover");
+  mw.addEventListener("pointerleave", () => {
+    if (!isOpen()) mw.classList.remove("hover");
   });
-  stage.addEventListener("pointerdown", (e) => {
+  mw.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse") { pressed = true; moveSpot(e); }
   });
   const release = () => {
     pressed = false;
-    if (!isOpen()) stage.classList.remove("hover");
+    if (!isOpen()) mw.classList.remove("hover");
   };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
+  mw.addEventListener("pointerup", release);
+  mw.addEventListener("pointercancel", release);
 
   function toggleOpen() {
-    const open = wrap.classList.toggle("open");
-    stage.classList.remove("hover");
+    const open = mw.classList.toggle("open");
+    mw.classList.remove("hover");
     btn.setAttribute("aria-expanded", String(open));
     btn.textContent = open ? "Dim the street" : "Shine the spotlight";
     hint.textContent = open
       ? "Full spotlight active."
       : "Move your cursor over the street, or click to reveal it all.";
-    sendHeight();
   }
 
   btn.addEventListener("click", (e) => { e.stopPropagation(); toggleOpen(); });
-  stage.addEventListener("click", toggleOpen);
-
-  /* ---------- auto-resize for WordPress iframe ---------- */
-  function sendHeight() {
-    const h = Math.ceil(document.getElementById("mwWrap").getBoundingClientRect().height);
-    window.parent.postMessage({ type: "mw-resize", id: "mw-storefront", height: h }, "*");
-  }
-  window.addEventListener("load", sendHeight);
-  window.addEventListener("resize", sendHeight);
-  new ResizeObserver(sendHeight).observe(document.getElementById("mwWrap"));
-  setTimeout(sendHeight, 300);
+  mw.addEventListener("click", (e) => {
+    if (e.target.closest("a") || e.target.closest("button")) return;
+    toggleOpen();
+  });
 })();
 </script>
 
