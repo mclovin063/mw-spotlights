@@ -5,99 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Local Business Spotlight</title>
 <style>
-html,body{margin:0;height:100%;background:#151515}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:Georgia,serif}
-.stage{position:relative;width:min(100vw,(100vh - 170px) * 1.143);aspect-ratio:8/7;cursor:crosshair;touch-action:none;--x:50%;--y:70%;--r:0px}
+html,body{margin:0;height:100%;background:#14161a}
+body{display:grid;place-items:center;overflow:hidden;font-family:Georgia,serif}
+.stage{position:relative;width:min(100vw,114vh);aspect-ratio:8/7;touch-action:none;cursor:crosshair;--x:50%;--y:50%;--r:0px}
 svg{position:absolute;inset:0;width:100%;height:100%}
-.gray{filter:grayscale(1) brightness(.4) contrast(.85)}
+.gray{filter:grayscale(1) brightness(.36)}
 .gray text{display:none}
 .color{clip-path:circle(var(--r) at var(--x) var(--y))}
-.open .color{clip-path:circle(150% at 50% 50%);transition:clip-path 1.2s}
-.beam{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#ffecbe55,#ffecbe12);clip-path:polygon(calc(50% - 12px) 26px,calc(50% + 12px) 26px,calc(var(--x) + var(--r)) var(--y),calc(var(--x) - var(--r)) var(--y))}
-.lamp{position:absolute;top:0;left:50%;width:40px;height:28px;margin-left:-20px;background:#2a2c30;border-bottom:4px solid #ffe7ad;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);pointer-events:none}
-.sign{position:absolute;top:36px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 18px;background:#f4ecdb;color:#1f3a33;border:2px solid #1f3a33;outline:4px solid #f4ecdb;font-weight:700;font-size:clamp(16px,3.4vmin,28px);pointer-events:none}
-.open .beam,.open .lamp{display:none}
-.card{box-sizing:border-box;width:92%;max-width:560px;margin-top:10px;padding:14px 20px;background:#f4ecdb;color:#1f3a33;border-top:4px solid #1f3a33;visibility:hidden}
-.open~.card{visibility:visible}
-.card h1{margin:2px 0 4px;font-size:22px}
-.card p{margin:0;line-height:1.45}
-.leaf{animation:fall 9s linear infinite}
-.puff{animation:rise 5s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes fall{from{transform:translate(0,-80px)}to{transform:translate(-70px,520px)}}
-@keyframes rise{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:.8}100%{opacity:0;transform:translate(18px,-45px) scale(1.6)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.open .color{clip-path:circle(150% at 50% 50%);transition:clip-path 1s}
+.card{position:fixed;left:4%;right:4%;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;padding:14px 20px;background:#fbf7ef;color:#23302e;border-top:4px solid #a8814a;box-shadow:0 10px 30px #0007;visibility:hidden;opacity:0;transition:.5s}
+.open~.card{visibility:visible;opacity:1}
+h1{margin:0 0 4px;font-size:22px}
+p{margin:0 0 8px;line-height:1.45}
+a{color:#7d4f22;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="stage" id="stage" role="button" tabindex="0" aria-pressed="false" aria-label="Light up the street in color"></div>
-<div class="card"><small><i>Now in the spotlight</i></small><h1>Our next local favorite</h1><p>A neighborhood business will be featured here soon.</p></div>
+<div class="stage" id="stage" role="button" tabindex="0" aria-pressed="false" aria-label="Light up the street"></div>
+<div class="card">
+  <h1>Your Featured Business</h1>
+  <p>Replace this text with the business you are spotlighting.</p>
+  <a href="https://yourdomain.com/resources/" target="_top">Explore the Resources Hub</a>
+</div>
 <script>
-const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
-const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-const P=(d,f,s="none",w=3)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const T=(x,y,t,f)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="${f}">${t}</text>`;
+let seed=7;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+const R=(x,y,w,h,f,e="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const P=(d,f,s="none",w=1)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-const win=(x,y)=>R(x-5,y-5,52,72,"#fffaf0",22)+R(x,y,42,62,"#8fc3cf",18)+P(`M${x+21} ${y}v62M${x} ${y+32}h42`,"none","#fffaf0")+R(x-8,y+66,58,9,"#b9775a",3)+many(7,i=>C(x-2+i*8,y+65,5,i%2?"#f28f7c":"#7fa66a"));
-const awning=(x,a)=>many(8,i=>R(x+8+i*21.5,455,21.5,28,i%2?"#fff7e8":a)+C(x+18.75+i*21.5,483,10.75,i%2?"#fff7e8":a));
+const leaf=(x,y,k,f)=>P("M0 0C4 -7 13 -7 18 0C13 6 4 6 0 0ZM1 0H14",f,"#33483a",.5).replace("<path",`<path transform="translate(${x} ${y}) rotate(${r()*360}) scale(${k})"`);
+const bloom=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${k})">${many(5,i=>`<path transform="rotate(${i*72})" d="M0 0C-7 -5 -5 -12 0 -9C5 -12 7 -5 0 0Z" fill="${f}" stroke="#8d4f55" stroke-width=".5"/>`)}${P("M-1.5 0h3M0 -1.5v3","none","#d8a648",2)}</g>`;
+const foliage=(x,y,w,h,n,fl)=>many(n,i=>leaf(x+r()*w,y+r()*h,.55+r()*.35,["#4e6b4a","#6f8a5c","#8a9e6b"][i%3]))+(fl?many(Math.round(n/4),()=>bloom(x+r()*w,y+r()*h,.6+r()*.3,fl)):"");
+const sash=(x,y)=>R(x-8,y-14,58,8,"#f4efe4")+R(x-5,y-6,52,82,"#f4efe4")+R(x,y,42,70,"url(#glass)")+P(`M${x+14} ${y}v70M${x+28} ${y}v70M${x} ${y+17}h42M${x} ${y+35}h42M${x} ${y+53}h42`,"none","#f4efe4",2)+R(x,y+33,42,4,"#f4efe4")+P(`M${x+2} ${y+2}q10 30 0 66M${x+40} ${y+2}q-10 30 0 66`,"none","#e8dccb",4)+R(x-9,y+76,60,6,"#d9d0c0");
+const rail=(x,y)=>P(`M${x} ${y}h66M${x} ${y+28}h66`+many(10,i=>`M${x+3+i*6.6} ${y}v28`)+many(5,i=>`M${x+6+i*13} ${y+10}q7 -9 7 4t-7 3`),"none","#20242a",1.6);
+const chair=x=>P(`M${x} 655L${x+3} 612M${x+28} 655L${x+25} 612M${x+3} 612h22M${x+3} 612V574q11 -14 22 0v38M${x+3} 586l22 14M${x+25} 586l-22 14M${x+1} 638h26`,"none","#4a3526",2.5);
 
-let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ecbd6"/><stop offset="1" stop-color="#ffe2bd"/></linearGradient></defs>`;
-s+=R(0,0,800,700,"url(#sky)")+C(690,70,38,"#fff1b8");
-for(const [x,y] of [[90,70],[330,45],[530,100]]) s+=C(x,y,24,"#fff")+C(x+28,y-10,32,"#fff")+C(x+62,y,23,"#fff")+R(x,y,62,24,"#fff");
-s+=P("M0 250Q100 150 220 210T470 170T800 190V400H0Z","#a9c99a");
+let s=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b4cc"/><stop offset=".6" stop-color="#e6cfd0"/><stop offset="1" stop-color="#f6e3c8"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa6b5"/><stop offset=".5" stop-color="#3c5163"/><stop offset="1" stop-color="#26394a"/></linearGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+<filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence baseFrequency=".8" numOctaves="2"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .18 0"/></filter></defs>`;
+s+=R(0,0,800,700,"url(#sky)")+P("M0 90q120 -30 240 0t260 -12t300 -8M60 130q130 -18 230 4M470 50q90 -16 180 2","none","#fff6",7)+P("M0 260q80 -110 190 -55q90 -90 210 -20q110 -80 210 0q100 -50 190 15V420H0Z","#7d9276")+foliage(0,170,800,70,130);
 
-const shops=[[20,190,"#a9c4a0","#3f7d6e","The Salon"],[210,240,"#f4d58d","#c8643c","Tea Room"],[400,160,"#c3b1e1","#5d4a8a","Boutique"],[590,215,"#e9967a","#2f6f86","Records"]];
-shops.forEach(([x,top,wall,trim,name],n)=>{
-  /* chimney, smoke, roof */
-  s+=R(x+130,top-75,24,70,"#b5654a")+R(x+126,top-82,32,10,"#8d4a36");
-  s+=many(3,i=>`<circle class="puff" style="animation-delay:-${i*1.6+n}s" cx="${x+142}" cy="${top-98}" r="11" fill="#f4f1ee"/>`);
-  s+=n%2?P(`M${x-4} ${top}L${x+93} ${top-60}L${x+194} ${top}Z`,"#6d6a80")+C(x+93,top-24,14,"#ffe9a8"):P(`M${x-4} ${top}q10 -45 45 -45h108q35 0 45 45Z`,"#7a8694");
-  s+=R(x,top,190,590-top,wall)+R(x-4,top,198,12,"#fffaf0",3)+win(x+35,top+40)+win(x+115,top+40);
-  if(410-top>170) s+=win(x+35,top+135)+win(x+115,top+135);
-  /* shopfront */
-  s+=R(x+8,415,174,175,trim,4)+R(x+18,423,154,27,"#fff7e8",4)+T(x+95,442,name,trim)+awning(x,trim);
-  s+=R(x+18,500,100,76,"#fff3d6",6)+R(x+128,500,44,90,"#8a5a44",20)+C(x+150,520,11,"#bfe0e6")+C(x+137,550,3,"#f4d58d");
+[[15,185,"#7f9491","#24403c","SALON"],[208,135,"#c9a08e","#6b2f33","TEA ROOMS"],[401,200,"#d8cdb4","#2d3a55","DRESSMAKER"],[594,155,"#8d6f78","#3b3128","STATIONER"]].forEach(([x,top,wall,trim,name],n)=>{
+  s+=R(x+128,top-48,42,48,"#9c5a45")+many(4,i=>R(x+127,top-42+i*11,44,1,"#d9b7a0"))+R(x+124,top-54,50,7,"#cfc3b0")+many(3,i=>P(`M${x+132+i*13} ${top-54}l2 -20h7l2 20Z`,"#b5674a"));
+  s+=P(`M${x+142} ${top-78}c-22 -18 16 -26 -2 -46s14 -24 6 -38`,"none","#fff8",5);
+  s+=R(x,top,191,590-top,wall)+many(Math.floor((400-top)/11),i=>P(`M${x} ${top+14+i*11}h191`+many(7,j=>`M${x+j*29+(i%2)*14} ${top+14+i*11}v11`),"none","#0001"))+R(x,top,191,590-top,"url(#shade)");
+  s+=R(x-2,top,195,10,"#efe8da")+R(x+2,top+10,187,5,"#bdb2a0")+many(18,i=>R(x+6+i*10.5,top+15,5,5,"#d9d0c0"));
+  if(top<170){s+=sash(x+36,top+42)+sash(x+113,top+42);}
+  const y=308;
+  s+=sash(x+36,y)+sash(x+113,y)+rail(x+24,y+52)+rail(x+101,y+52)+foliage(x+28,y+68,56,10,16,"#c97b84")+foliage(x+105,y+68,56,10,16,"#e3c4b0");
+  s+=R(x+4,405,183,185,trim)+R(x+2,403,187,6,"#d8c8a8")+R(x+14,415,163,30,trim,'stroke="#c9a45c" stroke-width="1.5"')+`<text x="${x+95}" y="436" text-anchor="middle" font-size="16" letter-spacing="3" fill="#e4c987">${name}</text>`;
+  s+=R(x+14,490,112,86,"#f3dcae")+R(x+136,478,42,112,"#2a211d")+R(x+141,484,32,52,"url(#glass)")+P(`M${x+157} 484v52M${x+141} 510h32M${x+143} 552h10`,"none","#c9a45c",2)+R(x+14,578,112,10,"#c9b999");
+  s+=P(`M${x+8} 452H${x+183}L${x+190} 480H${x+1}Z`,trim,"#e9dcc0")+many(7,i=>P(`M${x+20+i*24} 452h12l1 28h-13Z`,"#e9dcc0"))+P(`M${x+1} 480`+many(9,()=>"q10.5 14 21 0"),trim,"#e9dcc0",1.5);
 });
-/* salon: mirror, bottles, scissors */
-s+=C(55,530,19,"#bfe0e6")+P("M55 549v20M42 570h26","none","#8a5a44")+many(3,i=>R(84+i*11,546-i*5,8,28+i*5,["#f28f7c","#7fa66a","#c3b1e1"][i],3))+P("M87 510l18 18M105 510l-18 18","none","#555")+C(86,531,4,"#555")+C(106,531,4,"#555");
-/* tea room: pot and cakes */
-s+=C(258,548,17,"#e98a8a")+P("M273 545q18 -2 16 -18M242 540q-18 4 0 20","none","#e98a8a",5)+R(251,526,14,7,"#c96b6b",3)+many(2,i=>R(290,538+i*20,26,12,"#e7b06a",4)+C(303,537+i*20,4,"#d9434f"));
-/* boutique: clothes */
-s+=P("M426 510h84","none","#8a5a44")+many(3,i=>{const x=442+i*27;return P(`M${x} 510v8l-9 8h18l-9 -8M${x-6} 526h12l-2 16l10 28h-28l10 -28Z`,["#f28f7c","#5d4a8a","#3f9d8f"][i],"#8a5a44",1)});
-/* records */
-s+=many(3,i=>C(625+i*30,532+(i%2)*14,18,"#2b2b33")+C(625+i*30,532+(i%2)*14,6,["#f28f7c","#f4d58d","#8ecbd6"][i]));
+/* salon: oval mirror, chair, bottles */
+s+=P("M55 497c-28 0 -28 56 0 56s28 -56 0 -56Z","#a9c2cc","#a8814a",4)+P("M84 540q-2 -34 18 -34t14 34h-32M100 540v22M84 566h32","#7b3f3f","#3b2a22",3)+many(4,i=>P(`M${34+i*11} 576v-13l2 -3v-5h4v5l2 3v13Z`,"#7a9a8c","#33483a"));
+/* tea rooms: teapot, tiered stand */
+s+=P("M240 562q-8 -30 22 -30t22 30ZM283 551q18 0 20 -18M241 540q-20 2 0 18M250 532q12 -14 24 0","#e9e4da","#5b6f8a",2)+P("M308 576v-60M290 532h36M286 554h44M282 574h52","none","#a8814a",2.5)+many(3,i=>P(`M${295+i*10} 532v-7q4 -6 8 0v7ZM${290+i*13} 554v-8h10v8Z`,"#d79a8f","#7a4038"));
+/* dressmaker: two gowns on forms */
+[[440,"#8e3f4d"],[491,"#3f6b68"]].forEach(([x,f])=>{s+=P(`M${x} 500q-13 2 -9 20l5 12q-14 22 -20 40q24 8 48 0q-6 -18 -20 -40l5 -12q4 -18 -9 -20Z`,f,"#2a211d")+P(`M${x-4} 532h8M${x-6} 545l-7 28M${x+6} 545l7 28M${x} 500v-7M${x-4} 493h8`,"none","#e9dcc0",1.2)});
+/* stationer: books, inkwell, quill */
+s+=many(12,i=>R(612+i*8.5,575-(24+(i*13)%20),7,24+(i*13)%20,["#6b2f33","#2d3a55","#4e6b4a","#a8814a"][i%4]))+P("M608 576h106M612 528h100","none","#6b4a33",3)+P("M640 527v-13h18v13ZM650 514q8 -30 34 -30q-6 24 -34 30","#f4efe4","#3b3128",1.2);
 
-/* pavement and cobbles */
-s+=R(0,590,800,45,"#e7ddd0")+R(0,635,800,65,"#9f9aa3");
-s+=many(78,i=>R((i%26)*32-(Math.floor(i/26)%2)*16,640+Math.floor(i/26)*20,27,15,"#bcb7bf",7));
-/* lamp */
-s+=R(397,330,6,285,"#33363f")+P("M386 300h28l-5 32h-18Z","#ffe9a8","#33363f")+P("M382 300l18 -18l18 18Z","#33363f")+R(388,610,24,9,"#33363f");
-/* table, chairs, croissants, coffee */
-for(const x of [205,325]) s+=P(`M${x} 650v-70q14 -18 28 0v70M${x} 620h28`,"none","#8a5a44",5);
-s+=P("M279 610v42M262 656l17 -10l17 10","none","#33363f",4)+`<ellipse cx="279" cy="610" rx="44" ry="10" fill="#fffaf0" stroke="#8a5a44" stroke-width="2"/>`;
-s+=`<ellipse cx="279" cy="606" rx="19" ry="5" fill="#dfe8ea"/>`;
-for(const x of [268,286]) s+=P(`M${x-10} 606q10 -18 20 0q-10 -6 -20 0Z`,"#d9963f","#b9742a",2)+P(`M${x-3} 599l2 5M${x+3} 599l-2 5`,"none","#f4c577",1.5);
-for(const x of [245,305]) s+=R(x,595,12,13,"#fff",3)+P(`M${x+12} 598q8 3 0 7`,"none","#fff",2)+R(x+1,595,10,3,"#6b3f2a")+`<path class="puff" d="M${x+6} 590q-6 -7 0 -13t0 -13" fill="none" stroke="#fff" stroke-width="2"/>`;
-/* bicycle with flower basket */
-for(const x of [505,625]) s+=`<circle cx="${x}" cy="645" r="32" fill="none" stroke="#33363f" stroke-width="5"/>`+P(`M${x-30} 645h60M${x} 615v60`,"none","#8d8d96",1.5);
-s+=P("M505 645L540 600H600L565 645ZM540 600l25 45M625 645L594 582h-16M540 600l-6 -16h-14","none","#2f9e8f",5)+R(600,578,38,24,"#c28b52",4)+many(5,i=>C(603+i*8,576-(i%2)*7,7,i%2?"#f28f7c":"#fff3a8"));
-/* potted plants */
-for(const x of [20,185,585,775]) s+=C(x,578,17,"#6f9e62")+C(x-10,590,12,"#84b574")+C(x+10,590,12,"#84b574")+P(`M${x-14} 596h28l-5 24h-18Z`,"#c8643c");
-/* tree and falling leaves */
-s+=P("M800 40Q720 90 700 180M735 105Q690 90 650 110","none","#7a5138",10)+many(40,i=>C(640+(i*47)%165,25+(i*31)%150,11,["#7fa66a","#a6c36f","#e9a94f"][i%3]));
-s+=many(18,i=>`<g class="leaf" style="animation-delay:-${(i*1.7)%9}s"><path d="M${40+(i*139)%760} ${60+(i*71)%200}q9 -9 15 0q-7 9 -15 0Z" fill="${["#e9a94f","#d9694a","#a6c36f"][i%3]}"/></g>`);
+/* pavement, cobbles */
+s+=R(0,590,800,48,"#cfc6b8")+P(many(14,i=>`M${i*62} 590l-14 48`)+"M0 614h800","none","#0002")+R(0,638,800,62,"#6f6b70")+many(150,i=>{const x=(i%38)*22+(Math.floor(i/38)%2)*11-8,y=644+Math.floor(i/38)*15;return P(`M${x} ${y+5}q1 -7 10 -6t9 7q-2 6 -11 5t-8 -6Z`,["#a5a0a3","#938e94","#b3ada9"][i%3],"#56535a",.7)});
+/* lamp post with basket */
+s+=P("M396 618V352M388 618h16M384 372h24","none","#22272b",6)+P("M382 320h28l-6 32h-16ZM378 320l18 -18l18 18ZM396 302v-9","#f6dc9b","#22272b",3)+foliage(366,378,26,24,28,"#c97b84");
+/* cafe table: chairs, croissants, coffee */
+s+=chair(212)+chair(324)+P("M282 608v36M262 658q4 -16 20 -16t20 16","none","#22272b",3)+P("M242 604h80q-6 9 -40 9t-40 -9Z","#f4efe4","#8a7a66");
+for(const x of [262,282]) s+=P(`M${x} 603q1 -12 13 -12t13 12q-7 -5 -13 -5t-13 5Z`,"#c98a3f","#7c4a1f")+P(`M${x+7} 593l2 6M${x+13} 591v7M${x+19} 593l-2 6`,"none","#f0c47e",1.2);
+for(const x of [247,306]) s+=P(`M${x} 591h11l-2 11h-7ZM${x+11} 594q7 1 -1 6`,"#fbf7ef","#6b5a48")+P(`M${x+2} 592h7`,"none","#5a3320",2)+P(`M${x+5} 586q-6 -6 0 -12t0 -12`,"none","#fff",1.5);
+/* planters, climbing rose, tree, falling leaves */
+for(const x of [190,575,772]) s+=P(`M${x-15} 592h30l-6 30h-18Z`,"#8d5541","#4a2c20")+foliage(x-24,548,40,42,45,"#e3c4b0");
+s+=P("M205 590q-12 -90 4 -185q40 -18 90 -6","none","#5a4632",2.5)+foliage(192,395,24,180,60,"#c97b84")+foliage(205,388,100,14,35,"#c97b84");
+s+=P("M-5 80q90 20 120 90q20 45 90 50M55 112q50 -50 120 -52M805 60q-90 15 -130 90","none","#5a4632",7)+foliage(0,40,190,120,150)+foliage(660,45,135,100,80,"#f0d5d0")+many(35,()=>leaf(r()*790,80+r()*590,.4,r()>.5?"#b98a45":"#d9a9a0"));
+s+=R(0,0,800,700,"transparent",'filter="url(#grain)"').replace('fill="transparent"','fill="#000"');
 
 const stage=document.getElementById("stage");
-const svg=c=>`<svg class="${c}" viewBox="0 0 800 700" aria-hidden="true">${s.replaceAll('"url(#sky)"',`"url(#sky${c})"`).replace('id="sky"',`id="sky${c}"`)}</svg>`;
-stage.innerHTML=svg("gray")+svg("color")+'<div class="beam"></div><div class="lamp"></div><div class="sign">Local Business Spotlight</div>';
-let px=0,py=0,moved=false,shop=0,timer=0;
-const set=(x,y,r)=>{stage.style.setProperty("--x",x+"px");stage.style.setProperty("--y",y+"px");stage.style.setProperty("--r",r+"px")};
-const visit=()=>{const w=stage.clientWidth;set(w*[.144,.413,.6,.854][shop++%4],stage.clientHeight*.72,w*.14)};
-const spot=e=>{clearInterval(timer);const b=stage.getBoundingClientRect();set(e.clientX-b.left,e.clientY-b.top,b.width*.15)};
-const toggle=()=>{clearInterval(timer);stage.setAttribute("aria-pressed",stage.classList.toggle("open"))};
-visit();
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(visit,2200);
+const svg=c=>`<svg class="${c}" viewBox="0 0 800 700" aria-hidden="true">${s.replace(/url\(#(\w+)\)/g,`url(#$1${c})`).replace(/id="(\w+)"/g,`id="$1${c}"`)}</svg>`;
+stage.innerHTML=svg("gray")+svg("color");
+let px=0,py=0,moved=false;
+const off=()=>stage.style.setProperty("--r","0px");
+const spot=e=>{const b=stage.getBoundingClientRect();stage.style.setProperty("--x",e.clientX-b.left+"px");stage.style.setProperty("--y",e.clientY-b.top+"px");stage.style.setProperty("--r",b.width*.16+"px")};
+const toggle=()=>{off();stage.setAttribute("aria-pressed",stage.classList.toggle("open"))};
 stage.addEventListener("pointerdown",e=>{px=e.clientX;py=e.clientY;moved=false;spot(e)});
 stage.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"&&!e.buttons)return;if(e.buttons&&Math.hypot(e.clientX-px,e.clientY-py)>10)moved=true;spot(e)});
+stage.addEventListener("pointerleave",off);
+stage.addEventListener("pointercancel",off);
 stage.addEventListener("click",()=>{if(!moved)toggle()});
 stage.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
 </script>
