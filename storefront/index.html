@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Business Spotlight</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+    background: transparent;
+    overflow-x: hidden;
+  }
+
+  .mw-wrap {
+    --gold: #f3d84d;
+    --navy: #16203a;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "controls" "card";
+    gap: clamp(12px, 2vw, 18px);
+    font-family: "DM Sans", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .mw-stage {
+    grid-area: stage;
+    justify-self: center;
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: clamp(12px, 2vw, 18px);
+    background: #182233;
+    cursor: crosshair;
+    user-select: none;
+    touch-action: pan-y;
+    container-type: inline-size;
+    --x: 50%;
+    --y: 50%;
+  }
+  .mw-layer { position: absolute; inset: 0; pointer-events: none; }
+  .mw-layer svg { display: block; width: 100%; height: 100%; }
+
+  .mw-lit {
+    clip-path: circle(0px at var(--x) var(--y));
+    transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mw-stage.hover .mw-lit {
+    clip-path: circle(22cqw at var(--x) var(--y));
+    transition: clip-path 0.06s linear;
+  }
+  .mw-wrap.open .mw-lit {
+    clip-path: circle(90cqw at 50% 50%);
+    transition: clip-path 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mw-ring {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 44cqw;
+    height: 44cqw;
+    transform: translate(-50%, -50%) scale(0.6);
+    border: 3px solid var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 32px rgba(243, 216, 77, 0.5), inset 0 0 22px rgba(243, 216, 77, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .mw-stage.hover .mw-ring {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .mw-controls {
+    grid-area: controls;
+    width: min(100%, 560px);
+    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .mw-btn {
+    background: var(--navy);
+    color: #fff;
+    border: 2.5px solid var(--gold);
+    border-radius: 999px;
+    padding: 0.7em 1.6em;
+    font: inherit;
+    font-size: clamp(12px, 1.3vw, 14px);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0b101d;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  .mw-btn:hover { transform: translateY(-2px); }
+  .mw-btn:focus-visible { outline: 3px solid #3452ff; outline-offset: 3px; }
+  .mw-wrap.open .mw-btn { background: var(--gold); color: var(--navy); }
+  .mw-hint {
+    margin: 0;
+    font-size: clamp(12px, 1.3vw, 14px);
+    font-weight: 600;
+    color: #334155;
+    max-width: 44ch;
+  }
+
+  .mw-card-wrap {
+    grid-area: card;
+    width: min(100%, 560px);
+    justify-self: center;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mw-wrap.open .mw-card-wrap { grid-template-rows: 1fr; }
+  .mw-card {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .mw-wrap.open .mw-card { opacity: 1; }
+  .mw-card-body {
+    background: var(--navy);
+    color: #fff;
+    border: 2.5px solid var(--gold);
+    border-radius: 16px;
+    padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    text-align: left;
+  }
+  .mw-badge {
+    display: inline-block;
+    background: #7ed957;
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .mw-title {
+    margin: 2px 0 0;
+    font-size: clamp(17px, 2vw, 22px);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .mw-copy {
+    margin: 0;
+    font-size: clamp(13px, 1.4vw, 15px);
+    color: #dbe6ff;
+    line-height: 1.5;
+  }
+  .mw-cta {
+    margin-top: 8px;
+    background: #fb731f;
+    color: #fff;
+    text-decoration: none;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    padding: 0.6em 1.3em;
+    font-size: clamp(12px, 1.3vw, 14px);
+    font-weight: 800;
+    white-space: nowrap;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .mw-cta:hover { background: #3452ff; transform: translateY(-1px); }
+  .mw-cta:focus-visible { outline: 3px solid #3452ff; outline-offset: 3px; }
+
+  @media (min-width: 1024px) {
+    .mw-wrap {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+      grid-template-areas:
+        "stage card"
+        "controls card";
+      align-items: start;
+      column-gap: 40px;
+    }
+    .mw-stage {
+      width: min(100%, 560px);
+    }
+    .mw-card-wrap {
+      width: 100%;
+      align-self: center;
+      grid-template-rows: 1fr;
+    }
+    .mw-card { opacity: 1; }
+    .mw-title { font-size: clamp(20px, 1.8vw, 24px); }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .mw-stage { width: min(100%, 520px); }
+    .mw-controls, .mw-card-wrap { width: min(100%, 520px); }
+  }
+
+  @media (max-width: 639px) {
+    .mw-wrap { gap: 12px; }
+    .mw-stage { width: 100%; }
+    .mw-controls, .mw-card-wrap { width: 100%; }
+    .mw-btn { padding: 0.65em 1.3em; }
+    .mw-card-body { padding: 14px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mw-lit, .mw-ring, .mw-card, .mw-card-wrap, .mw-btn, .mw-cta {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="mw-wrap" id="mwWrap">
+  <div class="mw-stage" id="mwStage">
+    <div class="mw-layer" id="mwBase" aria-hidden="true"></div>
+    <div class="mw-layer mw-lit" id="mwLit" aria-hidden="true"></div>
+    <div class="mw-ring" aria-hidden="true"></div>
+  </div>
+
+  <div class="mw-controls">
+    <button class="mw-btn" id="mwBtn" type="button" aria-expanded="false" aria-controls="mwStage">Shine the spotlight</button>
+    <p class="mw-hint" id="mwHint">Move your cursor over the street, or click to reveal it all.</p>
+  </div>
+
+  <div class="mw-card-wrap">
+    <div class="mw-card">
+      <div class="mw-card-body">
+        <span class="mw-badge">Local Business Spotlight</span>
+        <h3 class="mw-title">Your Featured Business</h3>
+        <p class="mw-copy">Every local shop brings warmth, craft, and life to our neighborhood. Replace this text with the business you are spotlighting.</p>
+        <a class="mw-cta" href="https://mileswalkedthriftcollaborative.org/resources/" target="_top">Explore Resources Hub</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* ---------- helpers ---------- */
+  function rng(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function gray(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const l = Math.round(0.3 * r + 0.59 * g + 0.11 * b);
+    const v = Math.round(l * 0.85 + 40);
+    return `rgb(${v},${v},${v})`;
+  }
+
+  function table(x, y, k) {
+    let s = "";
+    const chair = (cx) => `
+      <rect x="${cx - 7}" y="${y + 4}" width="14" height="26" rx="3" fill="${k("#1e3147")}"/>
+      <rect x="${cx - 7}" y="${y + 11}" width="14" height="4" fill="${k("#ffffff")}"/>
+      <rect x="${cx - 7}" y="${y + 20}" width="14" height="4" fill="${k("#ffffff")}"/>`;
+    s += chair(x - 34) + chair(x + 34);
+    s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 30}" stroke="${k("#3a3f4a")}" stroke-width="3"/>`;
+    s += `<ellipse cx="${x}" cy="${y}" rx="24" ry="5" fill="${k("#ffffff")}" stroke="${k("#1e3147")}" stroke-width="1.5"/>`;
+    s += `<ellipse cx="${x}" cy="${y + 31}" rx="12" ry="3" fill="${k("#3a3f4a")}"/>`;
+    return s;
+  }
+
+  function scene(lit) {
+    const id = lit ? "L" : "D";
+    const k = (c) => (lit ? c : gray(c));
+    const rnd = rng(11);
+    const R = (x, y, w, h, f, o = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${k(f)}" ${o}/>`;
+    const E = (cx, cy, rx, ry, f, o = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${k(f)}" ${o}/>`;
+    const C = (cx, cy, r, f, o = "") => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${k(f)}" ${o}/>`;
+    const P = (pts, f, o = "") => `<polygon points="${pts}" fill="${k(f)}" ${o}/>`;
+    const L = (x1, y1, x2, y2, s, w = 2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${k(s)}" stroke-width="${w}"/>`;
+    const D = (d, f, s, w = 2) => `<path d="${d}" fill="${f ? k(f) : "none"}" stroke="${s ? k(s) : "none"}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const T = (x, y, str, o) => (lit ? `<text x="${x}" y="${y}" ${o}>${str}</text>` : "");
+    const out = [];
+
+    out.push(`<defs>
+      <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${k("#c4b6e0")}"/>
+        <stop offset="0.6" stop-color="${k("#f3e4ea")}"/>
+        <stop offset="1" stop-color="${k("#f6e6d4")}"/>
+      </linearGradient>
+      <radialGradient id="glow${id}">
+        <stop offset="0" stop-color="#fff0a6" stop-opacity="0.9"/>
+        <stop offset="1" stop-color="#fff0a6" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="cob${id}" width="30" height="20" patternUnits="userSpaceOnUse">
+        ${R(0, 0, 30, 20, "#c8cfd9")}
+        <rect x="2" y="2" width="12" height="7" rx="3" fill="${k("#dde3eb")}" stroke="${k("#9aa5b3")}" stroke-width="1"/>
+        <rect x="17" y="2" width="11" height="7" rx="3" fill="${k("#dde3eb")}" stroke="${k("#9aa5b3")}" stroke-width="1"/>
+        <rect x="-6" y="11" width="13" height="7" rx="3" fill="${k("#dde3eb")}" stroke="${k("#9aa5b3")}" stroke-width="1"/>
+        <rect x="10" y="11" width="13" height="7" rx="3" fill="${k("#dde3eb")}" stroke="${k("#9aa5b3")}" stroke-width="1"/>
+        <rect x="24" y="11" width="13" height="7" rx="3" fill="${k("#dde3eb")}" stroke="${k("#9aa5b3")}" stroke-width="1"/>
+      </pattern>
+    </defs>`);
+    out.push(`<rect width="800" height="1000" fill="url(#sky${id})"/>`);
+    if (lit) out.push(`<circle cx="720" cy="80" r="130" fill="url(#glow${id})"/>`);
+
+    /* ===== BAKERY (x 0–200) ===== */
+    out.push(R(0, 230, 200, 290, "#a7b9e0"));
+    out.push(R(-6, 218, 212, 14, "#f7f1e6"));
+    out.push(R(0, 520, 200, 360, "#d9634a"));
+    for (let y = 520; y < 880; y += 22) out.push(L(0, y, 200, y, "#b84a36", 1));
+    out.push(R(36, 260, 128, 154, "#fbfbfb"));
+    out.push(R(44, 268, 112, 138, "#dfe9f7"));
+    out.push(L(100, 268, 100, 406, "#fbfbfb", 3));
+    out.push(L(44, 336, 156, 336, "#fbfbfb", 3));
+    out.push(R(32, 414, 136, 14, "#8b5e3c"));
+    for (let i = 0; i < 7; i++) out.push(C(42 + i * 19, 412, 6, i % 2 ? "#f5a6ba" : "#ffffff"));
+    out.push(L(0, 526, 200, 526, "#3a3f4a", 1.5));
+    const bunt = ["#e36452", "#f7d674", "#7ed957", "#3452ff", "#f0a3c0"];
+    for (let i = 0; i < 9; i++) {
+      const x = i * 23;
+      out.push(P(`${x},526 ${x + 14},526 ${x + 7},544`, bunt[i % bunt.length]));
+    }
+    for (let i = 0; i < 8; i++) {
+      const f = i % 2 ? "#f5c7d3" : "#fdf4ea";
+      out.push(R(12 + i * 23.5, 548, 23.5, 26, f));
+      out.push(C(12 + i * 23.5 + 11.75, 574, 11.75, f));
+    }
+    out.push(R(22, 610, 130, 180, "#fbeedd"));
+    out.push(L(22, 680, 152, 680, "#8b5e3c", 4));
+    out.push(L(22, 760, 152, 760, "#8b5e3c", 4));
+    out.push(E(46, 668, 12, 7, "#c98542"), E(74, 668, 12, 7, "#c98542"), E(102, 668, 12, 7, "#c98542"));
+    out.push(D("M40,664 l6,-4 l6,4", null, "#f2d6a6", 1.3));
+    out.push(E(60, 746, 20, 6, "#d9a25a"), C(100, 740, 14, "#f0a3c0"), C(100, 734, 4, "#ffffff"));
+    out.push(R(160, 760, 32, 120, "#7a4b3a"));
+    out.push(C(184, 822, 2, "#d9b97e"));
+
+    /* ===== CAFÉ (x 200–330) ===== */
+    out.push(R(300, 110, 24, 74, "#b84a36"));
+    out.push(R(296, 104, 32, 8, "#8b3a2c"));
+    out.push(R(194, 168, 142, 14, "#a8506b"));
+    out.push(R(200, 182, 130, 340, "#f0a3c0"));
+    out.push(R(208, 226, 54, 96, "#ffffff"), R(214, 232, 42, 84, "#dfe9f7"));
+    out.push(L(235, 232, 235, 316, "#ffffff", 3));
+    out.push(R(270, 226, 54, 96, "#ffffff"), R(276, 232, 42, 84, "#dfe9f7"));
+    out.push(L(297, 232, 297, 316, "#ffffff", 3));
+    out.push(P("266,226 330,226 298,202", "#f0a3c0", `stroke="${k("#ffffff")}" stroke-width="3"`));
+    out.push(R(266, 322, 62, 10, "#8b5e3c"));
+    for (let i = 0; i < 6; i++) out.push(C(270 + i * 10, 320, 5, i % 2 ? "#ffffff" : "#e0557f"));
+    for (let i = 0; i < 22; i++) {
+      const y = 200 + i * 15 + rnd() * 6;
+      out.push(E(198 + rnd() * 6, y, 7, 4, i % 2 ? "#5f8f5a" : "#7aa872"));
+    }
+    out.push(R(200, 560, 130, 36, "#fff7ea", `stroke="${k("#d9c6b0")}" stroke-width="1"`));
+    out.push(T(265, 583, "Portobello Café", `text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="${k("#7a3b5a")}"`));
+    for (let i = 0; i < 6; i++) {
+      const f = i % 2 ? "#fdf4ea" : "#e0557f";
+      out.push(R(204 + i * 21.7, 598, 21.7, 24, f));
+      out.push(C(204 + i * 21.7 + 10.85, 622, 10.85, f));
+    }
+    out.push(R(210, 640, 60, 100, "#fff1d6"));
+    out.push(L(210, 690, 270, 690, "#ffffff", 3));
+    out.push(E(226, 676, 12, 6, "#c98542"), E(250, 676, 12, 6, "#c98542"));
+    out.push(R(276, 740, 42, 140, "#e97fa5"));
+    out.push(C(297, 790, 11, "#5f8f5a"), C(297, 790, 7, "#e97fa5"));
+    out.push(R(281, 832, 32, 14, "#ffffff"));
+    out.push(T(297, 843, "OPEN", `text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="${k("#16203a")}"`));
+
+    /* ===== BOOKSHOP (x 350–540) ===== */
+    out.push(R(346, 140, 198, 14, "#1b2a44"));
+    out.push(R(350, 154, 190, 366, "#2c3e5e"));
+    out.push(R(386, 212, 118, 116, "#ffffff"));
+    out.push(R(392, 218, 106, 104, "#c8d8ea"));
+    out.push(P("380,212 510,212 445,178", "#ffffff"));
+    out.push(R(380, 312, 130, 4, "#111111"));
+    for (let x = 384; x <= 508; x += 10) out.push(L(x, 316, x, 332, "#111111", 2));
+    out.push(R(380, 332, 130, 3, "#111111"));
+    out.push(R(366, 380, 158, 40, "#2c3e5e", `stroke="${k("#e8c35a")}" stroke-width="2"`));
+    out.push(T(445, 407, "BOOKSHOP", `text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" letter-spacing="3" fill="${k("#e8c35a")}"`));
+    out.push(R(366, 432, 134, 330, "#1a2638"));
+    const bk = ["#e8c35a", "#c94d4d", "#7ed957", "#f0a3c0", "#f5efe0", "#3452ff", "#8b5e3c"];
+    for (let row = 0; row < 7; row++) {
+      const yb = 462 + row * 42;
+      out.push(R(366, yb + 36, 134, 4, "#6b4a33"));
+      let x = 372;
+      while (x < 492) {
+        const bw = 5 + Math.floor(rnd() * 4);
+        const bh = 22 + Math.floor(rnd() * 12);
+        out.push(R(x, yb + 36 - bh, bw, bh, bk[Math.floor(rnd() * bk.length)]));
+        x += bw + 1;
+      }
+    }
+    out.push(R(506, 740, 26, 140, "#16203a"));
+    out.push(C(526, 812, 2, "#e8c35a"));
+    out.push(L(338, 420, 356, 420, "#3a3f4a", 2));
+    out.push(E(356, 432, 12, 8, "#8b5e3c"));
+    for (let i = 0; i < 8; i++) out.push(C(346 + i * 2.5, 424 - (i % 3) * 3, 4, i % 2 ? "#f5a6ba" : "#e6738e"));
+
+    /* ===== FLORIST (x 540–800) ===== */
+    out.push(R(730, 120, 26, 86, "#b84a36"));
+    out.push(R(726, 114, 34, 8, "#8b3a2c"));
+    out.push(E(620, 170, 80, 36, "#5f8f5a"), E(720, 160, 70, 34, "#7aa872"), E(780, 180, 40, 22, "#5f8f5a"));
+    out.push(R(536, 190, 268, 14, "#c9ad8e"));
+    out.push(R(540, 204, 260, 316, "#e8b49c"));
+    out.push(R(572, 240, 120, 110, "#ffffff"));
+    out.push(R(578, 246, 108, 98, "#dfe9f7"));
+    out.push(D("M560,300 Q620,255 720,280 Q760,290 790,262", null, "#6b4a33", 3));
+    for (let i = 0; i < 16; i++) {
+      const bx = 580 + rnd() * 210, by = 262 + rnd() * 44;
+      out.push(C(bx, by, 5, "#f7c6d6"));
+      out.push(C(bx, by, 1.6, "#e6738e"));
+    }
+    out.push(R(590, 372, 120, 20, "#1a2638"));
+    out.push(T(650, 386, "PORTOBELLO ROAD W11", `text-anchor="middle" font-family="Arial, sans-serif" font-size="8" letter-spacing="1" fill="${k("#ffffff")}"`));
+    for (let i = 0; i < 11; i++) {
+      const x = 562 + i * 18;
+      out.push(C(x, 508, 7, i % 2 ? "#e6738e" : "#f5a6ba"));
+      out.push(E(x + 4, 504, 4, 2, "#5f8f5a"));
+    }
+    out.push(R(560, 514, 200, 40, "#d6ead2"));
+    out.push(T(660, 541, "THE FLORIST", `text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="2" fill="${k("#2d4a36")}"`));
+    for (let i = 0; i < 10; i++) {
+      const f = i % 2 ? "#fff8ef" : "#324e6e";
+      out.push(R(548 + i * 24.4, 556, 24.4, 26, f));
+      out.push(C(548 + i * 24.4 + 12.2, 582, 12.2, f));
+    }
+    out.push(R(548, 606, 152, 134, "#fff1c4"));
+    for (let i = 0; i < 5; i++) {
+      const x = 558 + i * 28;
+      out.push(R(x, 706, 20, 16, "#c9825b"));
+      out.push(L(x + 10, 706, x + 10, 690, "#4f7545", 1.5));
+      out.push(C(x + 10, 686, 8, ["#e6738e", "#f5cc58", "#ffffff", "#f5a6ba", "#e6738e"][i]));
+    }
+    out.push(R(548, 740, 152, 8, "#d9c6b0"));
+    out.push(R(716, 740, 34, 140, "#7d93a8"));
+    out.push(C(744, 812, 2, "#d9b97e"));
+
+    /* ===== STREET ===== */
+    out.push(R(0, 880, 800, 22, "#ece6dc"));
+    out.push(R(0, 900, 800, 3, "#b4bcc8"));
+    out.push(`<rect y="903" width="800" height="97" fill="url(#cob${id})"/>`);
+
+    if (lit) out.push(`<circle cx="338" cy="366" r="70" fill="url(#glow${id})"/>`);
+    out.push(R(335, 360, 6, 520, "#3a3f4a"));
+    out.push(P("324,352 352,352 338,334", "#3a3f4a"));
+    out.push(R(328, 352, 20, 22, "#2e333c"));
+    out.push(R(331, 356, 14, 14, lit ? "#ffefc7" : "#8a9099"));
+
+    out.push(D("M240,870 L250,850 Q270,838 330,836 L500,836 Q560,838 580,852 L596,870 Q600,892 580,896 L250,896 Q234,894 240,870 Z", "#f0a3c0", "#c9779a", 2));
+    out.push(D("M330,836 L350,812 L470,812 L500,836 Z", "#f0a3c0", "#c9779a", 2));
+    out.push(P("352,814 370,838 470,838 468,814", "#c8d8ea"));
+    out.push(E(420, 860, 90, 6, "#d97fa0"));
+    out.push(C(300, 898, 22, "#222222"), C(300, 898, 8, "#cccccc"));
+    out.push(C(530, 898, 22, "#222222"), C(530, 898, 8, "#cccccc"));
+    out.push(R(390, 868, 70, 18, "#ffffff", `stroke="${k("#222222")}" stroke-width="1.5"`));
+    out.push(T(425, 881, "J11 LDN", `text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="${k("#111111")}"`));
+    out.push(C(592, 860, 5, lit ? "#fff5c0" : "#dddddd"));
+
+    out.push(table(110, 940, k));
+    out.push(table(700, 940, k));
+
+    for (let i = 0; i < 26; i++) {
+      out.push(E(rnd() * 800, 140 + rnd() * 760, 4, 2.2, "#f7c6d6"));
+    }
+
+    out.push(D("M-10,-10 Q90,70 120,150 Q150,205 240,215", null, "#5a4632", 9));
+    for (let i = 0; i < 46; i++) {
+      const x = rnd() * 250 - 10, y = rnd() * 230 - 10;
+      if (x + y > 250) continue;
+      const a = Math.round(rnd() * 360);
+      out.push(E(x.toFixed(1), y.toFixed(1), 17, 8, i % 3 ? "#5f8f5a" : "#7aa872",
+        `transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"`));
+    }
+
+    return `<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${out.join("")}</svg>`;
+  }
+
+  /* ---------- mount + interaction ---------- */
+  const wrap = document.getElementById("mwWrap");
+  const stage = document.getElementById("mwStage");
+  const btn = document.getElementById("mwBtn");
+  const hint = document.getElementById("mwHint");
+  document.getElementById("mwBase").innerHTML = scene(false);
+  document.getElementById("mwLit").innerHTML = scene(true);
+
+  let pressed = false;
+  const isOpen = () => wrap.classList.contains("open");
+
+  function moveSpot(e) {
+    const r = stage.getBoundingClientRect();
+    stage.style.setProperty("--x", (e.clientX - r.left) + "px");
+    stage.style.setProperty("--y", (e.clientY - r.top) + "px");
+    stage.classList.add("hover");
+  }
+
+  stage.addEventListener("pointermove", (e) => {
+    if (isOpen()) return;
+    if (e.pointerType === "mouse" || pressed) moveSpot(e);
+  });
+  stage.addEventListener("pointerleave", () => {
+    if (!isOpen()) stage.classList.remove("hover");
+  });
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") { pressed = true; moveSpot(e); }
+  });
+  const release = () => {
+    pressed = false;
+    if (!isOpen()) stage.classList.remove("hover");
+  };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+
+  function toggleOpen() {
+    const open = wrap.classList.toggle("open");
+    stage.classList.remove("hover");
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "Dim the street" : "Shine the spotlight";
+    hint.textContent = open
+      ? "Full spotlight active."
+      : "Move your cursor over the street, or click to reveal it all.";
+    sendHeight();
+  }
+
+  btn.addEventListener("click", (e) => { e.stopPropagation(); toggleOpen(); });
+  stage.addEventListener("click", toggleOpen);
+
+  /* ---------- auto-resize for WordPress iframe ---------- */
+  function sendHeight() {
+    const h = Math.ceil(document.getElementById("mwWrap").getBoundingClientRect().height);
+    window.parent.postMessage({ type: "mw-resize", id: "mw-storefront", height: h }, "*");
+  }
+  window.addEventListener("load", sendHeight);
+  window.addEventListener("resize", sendHeight);
+  new ResizeObserver(sendHeight).observe(document.getElementById("mwWrap"));
+  setTimeout(sendHeight, 300);
+})();
+</script>
+
+</body>
+</html>
