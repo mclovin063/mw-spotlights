@@ -1,4 +1,13 @@
-<!-- Paste all of this into a Raw HTML element. Row extra class: mw-spot-row -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Business Spotlight</title>
+<style>html,body{margin:0;font-family:system-ui,sans-serif}</style>
+</head>
+<body>
+<div class="mw-spot-row"></div>
 <style>
 .mw-spot-row{position:relative;overflow:hidden;height:100vh;height:100svh;background:#07080d!important;user-select:none;-webkit-user-select:none}
 .mw-spot-row>.row-bg-wrap{opacity:0}
@@ -39,7 +48,7 @@ function init(){
   row.appendChild(el);
   el.querySelector("h2").textContent=BIZ.name;
   el.querySelector(".mw-spot-card p").textContent=BIZ.about;
-  var a=el.querySelector("a");if(BIZ.link){a.textContent=BIZ.button;a.href=BIZ.link;}else a.remove();
+  var a=el.querySelector("a");if(BIZ.link){a.textContent=BIZ.button;a.href=BIZ.link;a.target="_top";}else a.remove();
   var btn=el.querySelector("button"),frame=0,startY=null,pulled=0;
   function place(x,y){el.style.setProperty("--x",x+"px");el.style.setProperty("--y",y+"px")}
   function stop(){cancelAnimationFrame(frame);clearTimeout(timer)}
@@ -73,3 +82,6 @@ function init(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+
+</body>
+</html>
