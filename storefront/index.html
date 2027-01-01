@@ -16,7 +16,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 
 header{
   position:fixed;top:0;left:0;right:0;
-  padding:calc(clamp(16px,3vh,30px) + env(safe-area-inset-top,0px)) clamp(16px,4vw,32px) clamp(26px,4.5vh,46px);
+  padding:calc(clamp(34px,6vh,68px) + env(safe-area-inset-top,0px)) clamp(16px,4vw,32px) clamp(26px,4.5vh,46px);
   text-align:center;color:#fff;
   background:linear-gradient(to bottom,rgba(11,15,24,.88),rgba(11,15,24,.45) 55%,transparent);
   pointer-events:none;
@@ -70,7 +70,7 @@ button[hidden]{display:none}
 <div id="stage" role="button" tabindex="0" aria-label="Reveal the city"></div>
 <header>
   <h1>Local Business Spotlight</h1>
-  <p>Discover the neighbors who bake, play, cook and bloom on our street.</p>
+  <p>From warm bread and old vinyl to handmade plates and fresh stems, meet the neighbors worth the walk.</p>
 </header>
 <button type="button" id="btn" hidden>Dim the city</button>
 <script>
@@ -443,7 +443,7 @@ function draw(){
       return `<svg class="${c}" viewBox="0 0 ${w} ${h}">${defs}${body}</svg>`;
     }
     const k=Math.min(w/1100,(h-top)/780);
-    return `<svg class="${c}" viewBox="${400-w/k/2} ${690-h/k} ${w/k} ${h/k}" preserveAspectRatio="xMidYMax slice">${defs}${s}</svg>`;
+    return `<svg class="${c}" viewBox="${400-w/k/2} ${760-h/k} ${w/k} ${h/k}" preserveAspectRatio="xMidYMax slice">${defs}${s}</svg>`;
   };
   const fix=(c)=>art(c).replace(/url\(#(\w+)\)/g,`url(#$1${c})`).replace(/id="(\w+)"/g,`id="$1${c}"`);
   stage.innerHTML=fix("gray")+fix("color");
