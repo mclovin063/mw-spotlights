@@ -16,7 +16,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 
 header{
   position:fixed;top:0;left:0;right:0;
-  padding:calc(clamp(14px,2.8vh,28px) + env(safe-area-inset-top,0px)) clamp(14px,4vw,32px) clamp(28px,5vh,48px);
+  padding:calc(clamp(16px,3vh,30px) + env(safe-area-inset-top,0px)) clamp(16px,4vw,32px) clamp(26px,4.5vh,46px);
   text-align:center;color:#fff;
   background:linear-gradient(to bottom,rgba(11,15,24,.88),rgba(11,15,24,.45) 55%,transparent);
   pointer-events:none;
@@ -24,7 +24,7 @@ header{
 }
 h1{
   margin:0 0 clamp(6px,1vh,10px);
-  font-size:clamp(24px,3.8vw,48px);
+  font-size:clamp(26px,4.2vw,52px);
   font-weight:700;
   line-height:1.12;
   letter-spacing:-.01em;
@@ -33,7 +33,7 @@ h1{
 header p{
   margin:0;
   max-width:min(92vw,60ch);
-  font-size:clamp(13px,1.35vw,18px);
+  font-size:clamp(14px,1.45vw,19px);
   line-height:1.45;
   opacity:.95;
   text-shadow:0 1px 8px rgba(0,0,0,.35);
@@ -42,10 +42,10 @@ button{
   position:fixed;
   right:clamp(16px,2.4vw,28px);
   bottom:calc(clamp(16px,2.4vh,28px) + env(safe-area-inset-bottom,0px));
-  padding:clamp(8px,1vh,10px) clamp(16px,1.8vw,22px);
+  padding:clamp(9px,1.1vh,12px) clamp(18px,2vw,24px);
   border:0;border-radius:999px;
   background:#16203a;color:#fff;
-  font:700 clamp(12px,1vw,14px) var(--font);
+  font:700 clamp(13px,1.05vw,15px) var(--font);
   letter-spacing:.01em;
   cursor:pointer;
   box-shadow:0 6px 18px rgba(0,0,0,.42),0 1px 2px rgba(255,255,255,.12) inset;
@@ -432,23 +432,24 @@ const defs=`<defs>
 </defs>`;
 
 const stage=document.getElementById("stage"),btn=document.getElementById("btn");
+let raf=0;
 function draw(){
-  const w=stage.clientWidth,h=stage.clientHeight,top=document.querySelector("header").offsetHeight-18;
+  const w=stage.clientWidth,h=stage.clientHeight,top=document.querySelector("header").offsetHeight-10;
   const art=c=>{
     let body;
     if(w<600&&h>w){
       const th=(h-top)/2;
-      body=`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0,0,w,h,"#8f9fc2")}</svg>`+[0,1].map(i=>`<svg x="0" y="${top+i*th}" width="${w}" height="${th}" viewBox="${i?395:5} 240 400 400" preserveAspectRatio="xMidYMax slice">${s}</svg>`).join("");
+      body=`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0,0,w,h,"#8f9fc2")}</svg>`+[0,1].map(i=>`<svg x="0" y="${top+i*th}" width="${w}" height="${th}" viewBox="${i?395:5} 195 400 450" preserveAspectRatio="xMidYMax slice">${s}</svg>`).join("");
       return `<svg class="${c}" viewBox="0 0 ${w} ${h}">${defs}${body}</svg>`;
     }
-    const k=Math.min(w/800,(h-top)/620);
+    const k=Math.min(w/760,(h-top)/550);
     return `<svg class="${c}" viewBox="${400-w/k/2} ${690-h/k} ${w/k} ${h/k}">${defs}${s}</svg>`;
   };
   const fix=(c)=>art(c).replace(/url\(#(\w+)\)/g,`url(#$1${c})`).replace(/id="(\w+)"/g,`id="$1${c}"`);
   stage.innerHTML=fix("gray")+fix("color");
 }
 draw();
-addEventListener("resize",draw);
+addEventListener("resize",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)});
 document.fonts.ready.then(draw);
 
 let timer=0,i=0;
