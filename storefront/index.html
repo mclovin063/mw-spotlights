@@ -7,7 +7,7 @@
 <style>
 :root{--font:"DM Sans",system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#34448f;font-family:var(--font)}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#2b3878;font-family:var(--font)}
 #stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;cursor:pointer;touch-action:pan-y;--x:50%;--y:65%;--r:0px}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gray{filter:grayscale(1) brightness(.36)}
@@ -420,7 +420,7 @@ const defs=`<defs>
 <pattern id="check" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff6eb"/><rect width="4" height="4" fill="#c0362c"/><rect x="4" y="4" width="4" height="4" fill="#c0362c"/></pattern>
 <filter id="grain"><feTurbulence baseFrequency=".75" numOctaves="2"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .35 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 <filter id="smokeBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b3878"/><stop offset=".3" stop-color="#5854a8"/><stop offset=".55" stop-color="#9c75bf"/><stop offset="1" stop-color="#e4a4c2"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="-300" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b3878"/><stop offset=".4" stop-color="#5854a8"/><stop offset=".68" stop-color="#9c75bf"/><stop offset="1" stop-color="#e4a4c2"/></linearGradient>
 <linearGradient id="duskTint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25285a" stop-opacity=".18"/><stop offset=".55" stop-color="#25285a" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
 <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe8a6" stop-opacity=".32"/><stop offset=".5" stop-color="#ffcf70" stop-opacity=".1"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>
 <radialGradient id="paveGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe8a6" stop-opacity=".38"/><stop offset="1" stop-color="#ffe8a6" stop-opacity="0"/></radialGradient>
@@ -439,11 +439,11 @@ function draw(){
     let body;
     if(w<600&&h>w){
       const th=(h-top)/2;
-      body=`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0,0,w,h,"#8f9fc2")}</svg>`+[0,1].map(i=>`<svg x="0" y="${top+i*th}" width="${w}" height="${th}" viewBox="${i?395:5} 150 400 495" preserveAspectRatio="xMidYMax slice">${s}</svg>`).join("");
+      body=`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0,0,w,h,"#2b3878")}</svg>`+[0,1].map(i=>`<svg x="0" y="${top+i*th}" width="${w}" height="${th}" viewBox="${i?395:5} 150 400 495" preserveAspectRatio="xMidYMax slice">${s}</svg>`).join("");
       return `<svg class="${c}" viewBox="0 0 ${w} ${h}">${defs}${body}</svg>`;
     }
-    const k=Math.min(w/760,(h-top)/760);
-    return `<svg class="${c}" viewBox="${400-w/k/2} ${690-h/k} ${w/k} ${h/k}">${defs}${s}</svg>`;
+    const k=Math.min(w/1100,(h-top)/780);
+    return `<svg class="${c}" viewBox="${400-w/k/2} ${690-h/k} ${w/k} ${h/k}" preserveAspectRatio="xMidYMax slice">${defs}${s}</svg>`;
   };
   const fix=(c)=>art(c).replace(/url\(#(\w+)\)/g,`url(#$1${c})`).replace(/id="(\w+)"/g,`id="$1${c}"`);
   stage.innerHTML=fix("gray")+fix("color");
