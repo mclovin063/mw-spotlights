@@ -81,35 +81,27 @@ if(font){const l=document.createElement("link");l.rel="stylesheet";l.href="https
 const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
 const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
-/* Soft default stroke width (0.8) to avoid harsh outlines */
 const P=(d,f,s="none",w=.8)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
 const shadow="#00000026";
 
-/* Crisp 5-petal flower with soft shading */
 const flower=(x,y,f)=>many(5,i=>E(x+3.8*Math.cos(i*1.257),y+3.8*Math.sin(i*1.257),2.6,3.1,f))+C(x,y,2,"#f7d972")+C(x-.5,y-.5,.7,"#fff6c2");
 
-/* Refined planters: plants ALWAYS sit inside the box with soil lip in front (no floating/behind bugs) */
+/* Refined planters: back soil -> plants anchored inside -> front wooden box covers base cleanly */
 const planter=(x,y,w,f,style=0)=>{
   const n=Math.floor(w/13);
   let plants="";
   if(style===0){
-    /* Full leafy daisies */
-    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+1}q-8 -5 -6 -12q6 1 6 12q0 -10 6 -12q2 7 -6 12`,"#4b7a47")+flower(px,y-9,f)});
+    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+2}q-8 -5 -6 -12q6 1 6 12q0 -10 6 -12q2 7 -6 12`,"#4b7a47")+flower(px,y-9,f)});
   }else if(style===1){
-    /* Sculpted tulips with broad leaves */
     plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+2}Q${px-7} ${y-6} ${px-3} ${y-14}Q${px} ${y-6} ${px} ${y+2}Z`,"#467342")+P(`M${px} ${y+2}Q${px+7} ${y-6} ${px+3} ${y-14}Q${px} ${y-6} ${px} ${y+2}Z`,"#588a52")+P(`M${px-4} ${y-11}Q${px} ${y-20} ${px+4} ${y-11}Q${px} ${y-7} ${px-4} ${y-11}Z`,f,"#0000001a",.5)});
   }else if(style===2){
-    /* Lush leafy lavender/salvia (never bare sticks) */
-    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+1}q-7 -6 -5 -13q5 2 5 13q0 -11 5 -13q2 7 -5 13`,"#4d7850")+E(px-2.5,y-11,2.2,4.2,f)+E(px+2.5,y-13,2.2,4.5,f)+E(px,y-16,2.1,3.8,f)});
+    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+2}q-7 -6 -5 -13q5 2 5 13q0 -11 5 -13q2 7 -5 13`,"#4d7850")+E(px-2.5,y-11,2.2,4.2,f)+E(px+2.5,y-13,2.2,4.5,f)+E(px,y-16,2.1,3.8,f)});
   }else if(style===3){
-    /* Layered garden rosettes */
-    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+1}q-8 -4 -9 -10q6 -2 9 10q3 -12 9 -10q-1 6 -9 10`,"#3e6b3d")+C(px,y-8,4.6,f)+C(px,y-8,2.6,"#ffffff55")+C(px,y-8,1.3,"#f7d972")});
+    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+2}q-8 -4 -9 -10q6 -2 9 10q3 -12 9 -10q-1 6 -9 10`,"#3e6b3d")+C(px,y-8,4.6,f)+C(px,y-8,2.6,"#ffffff55")+C(px,y-8,1.3,"#f7d972")});
   }else{
-    /* Trailing ivy + nestled berries (anchored inside sill box) */
-    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+1}q-5 10 -2 18M${px} ${y+1}q5 9 3 16`,"none","#3e6b3d",1.3)+E(px-1,y-2,4.2,3.4,"#52854b")+C(px-2,y+11,2,f)+C(px+3,y+13,1.8,f)+C(px,y-4,2.8,"#64995c")});
+    plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+2}q-5 10 -2 17M${px} ${y+2}q5 9 3 15`,"none","#3e6b3d",1.3)+E(px-1,y-2,4.2,3.4,"#52854b")+C(px-2,y+11,2,f)+C(px+3,y+13,1.8,f)+C(px,y-4,2.8,"#64995c")});
   }
-  /* Soil back rim -> plants -> front wooden planter box + rim highlight + underside shadow */
   return R(x+1,y-1,w-2,4,"#3d2518")+plants+R(x,y+1,w,12,"#7a4c32",2)+R(x,y+1,w,3,"#9c6848")+R(x+2,y+13,w-4,3.5,shadow);
 };
 
@@ -125,18 +117,18 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const leaf=(x,y,k,f)=>`<path transform="translate(${x} ${y}) rotate(${rnd()*360}) scale(${k})" d="M0 0C4 -7 13 -7 18 0C13 6 4 6 0 0Z" fill="${f}" stroke="#2f52381c" stroke-width=".3"/>`;
 const foliage=(x,y,rx,ry,n,fl)=>many(n,i=>{const a=rnd()*6.283,d=Math.sqrt(rnd());return leaf(x+Math.cos(a)*d*rx,y+Math.sin(a)*d*ry,.6+rnd()*.45,["#2f6636","#4c8e43","#76b34b"][i%3])})+(fl?many(Math.max(1,n/6|0),()=>{const a=rnd()*6.283,d=Math.sqrt(rnd());return flower(x+Math.cos(a)*d*rx,y+Math.sin(a)*d*ry,fl)}):"");
 
-/* Left tree: taller, narrower, slightly leaning silhouette */
+/* Left tree: branches terminate cleanly inside overlapping connected foliage tufts */
 const treeLeft=(x)=>{
   const trunk=
     P(`M${x-16} 628Q${x-9} 608 ${x-8} 550Q${x-6} 490 ${x+2} 430L${x+13} 430Q${x+9} 495 ${x+10} 552Q${x+12} 608 ${x+18} 628Z`,"#5e3d28")+
     P(`M${x-4} 612Q${x-2} 540 ${x+3} 450M${x+5} 616Q${x+6} 545 ${x+8} 460`,"none","#472c1c",1.4)+
-    P(`M${x+1} 510Q${x-18} 475 ${x-42} 438`,"none","#5e3d28",5.5)+
-    P(`M${x+6} 490Q${x+26} 455 ${x+46} 420`,"none","#5e3d28",5.5)+
-    P(`M${x+6} 450Q${x+2} 410 ${x-4} 372`,"none","#5e3d28",4.5);
+    P(`M${x+1} 510Q${x-16} 474 ${x-36} 434`,"none","#5e3d28",6)+
+    P(`M${x+6} 492Q${x+22} 456 ${x+36} 422`,"none","#5e3d28",6)+
+    P(`M${x+6} 452Q${x+3} 412 ${x} 376`,"none","#5e3d28",5);
   const tufts=[
-    [-34,424,28,22,"#2b5d33"],[34,414,28,22,"#2b5d33"],[0,398,38,30,"#2f6636"],
-    [-22,366,30,24,"#3d7c3f"],[22,362,28,22,"#3d7c3f"],[2,334,30,24,"#4c8e43"],
-    [-10,308,24,18,"#63a64b"]
+    [-34,432,30,24,"#2b5d33"],[34,422,30,24,"#2b5d33"],[0,406,40,32,"#2f6636"],
+    [-22,374,30,24,"#3d7c3f"],[22,368,28,22,"#3d7c3f"],[2,340,30,24,"#4c8e43"],
+    [-8,314,24,18,"#63a64b"]
   ];
   return trunk+tufts.map(([a,b,rx,ry,col])=>E(x+a,b,rx,ry,col)+foliage(x+a,b,rx*.9,ry*.88,22)).join("");
 };
@@ -146,10 +138,10 @@ const treeRight=(x,fl)=>{
   const trunk=
     P(`M${x-20} 628Q${x-11} 612 ${x-10} 565Q${x-9} 520 ${x-7} 480L${x+8} 480Q${x+9} 520 ${x+11} 565Q${x+13} 612 ${x+22} 628Z`,"#5e3d28")+
     P(`M${x-6} 615Q${x-4} 560 ${x-3} 495M${x+4} 618Q${x+6} 570 ${x+5} 505`,"none","#472c1c",1.5)+
-    P(`M${x-2} 540Q${x-18} 512 ${x-48} 472Q${x-60} 458 ${x-72} 450`,"none","#5e3d28",6.5)+
-    P(`M${x+2} 528Q${x+24} 500 ${x+52} 465Q${x+66} 450 ${x+76} 444`,"none","#5e3d28",6.5)+
+    P(`M${x-2} 540Q${x-18} 512 ${x-48} 472Q${x-60} 458 ${x-66} 446`,"none","#5e3d28",6.5)+
+    P(`M${x+2} 528Q${x+24} 500 ${x+52} 465Q${x+62} 452 ${x+68} 442`,"none","#5e3d28",6.5)+
     P(`M${x} 492Q${x-6} 452 ${x-14} 418M${x+2} 485Q${x+16} 448 ${x+26} 412`,"none","#5e3d28",5.5)+
-    P(`M${x-36} 484Q${x-52} 488 ${x-64} 480M${x+38} 478Q${x+56} 482 ${x+68} 472M${x-10} 436Q${x-28} 422 ${x-40} 418M${x+18} 432Q${x+34} 418 ${x+48} 414`,"none","#6b4630",3);
+    P(`M${x-36} 484Q${x-52} 488 ${x-60} 474M${x+38} 478Q${x+56} 482 ${x+64} 468M${x-10} 436Q${x-28} 422 ${x-38} 412M${x+18} 432Q${x+34} 418 ${x+44} 408`,"none","#6b4630",3);
   const tufts=[
     [-58,442,36,24,"#2b5d33"],[56,438,38,24,"#2b5d33"],[0,418,52,32,"#2f6636"],
     [-34,405,36,26,"#3d7c3f"],[34,402,38,26,"#3d7c3f"],[-12,372,40,26,"#4c8e43"],
@@ -166,7 +158,7 @@ let s=R(-3000,-3000,6800,3590,"url(#sky)");
 for(const [x,y,k] of [[-420,95,1],[60,130,.8],[560,85,1.1],[1040,140,.9]])s+=`<g transform="translate(${x} ${y}) scale(${k})" opacity=".85">`+[["#c9a6e4",4],["#f6d9ee",-4]].map(([f,d])=>`<path d="M0 ${20+d}C8 ${d} 30 ${-4+d} 44 ${4+d}C52 ${-22+d} 92 ${-24+d} 104 ${d}C124 ${-10+d} 150 ${d} 150 ${10+d}C175 ${8+d} 190 ${18+d} 196 ${24+d}Q100 ${34+d} 0 ${20+d}Z" fill="${f}"/>`).join("")+"</g>";
 [["#7d78b8",215,40],["#5f6a9e",265,30],["#466b74",315,22]].forEach(([f,y,a],n)=>{s+=P(`M-3000 ${y}`+many(20,i=>`C${-2900+i*340+n*90} ${y-a*2} ${-2760+i*340+n*90} ${y+a} ${-2660+i*340+n*90} ${y}`)+"V600H-3000Z",f)});
 
-/* Neighbor buildings: upper windows pushed to top+44 to cleanly clear dentil/dotted cornice line */
+/* Neighbor buildings: upper windows pushed cleanly below dentil/dotted cornice line */
 const neighborColors=[
   ["#e9b7c9","#6b3c52","#f2b8c6"],
   ["#8fc4de","#2d4f63","#ffd1dc"],
@@ -182,7 +174,6 @@ const neighborColors=[
     if(i%2===0)s+=many((410-top)/13|0,r=>{const y=top+22+r*13;return P(`M${x} ${y}h185`+many(7,j=>`M${x+10+j*25+(r%2)*12} ${y}v13`),"none","#00000012",.8)});
     else s+=many((410-top)/17|0,r=>P(`M${x} ${top+24+r*17}h185`,"none","#00000010",1.1)+P(`M${x} ${top+26+r*17}h185`,"none","#ffffff26",.8));
     s+=many(14,k=>R(x+7+k*13,top+14,5,7,"#f4ead2")+R(x+7+k*13,top+21,5,2.5,shadow));
-    /* Clear gap below cornice line before upper windows */
     if(top<275)s+=win(x+36,top+44,fl,true,i%5)+win(x+110,top+44,fl,true,(i+2)%5);
     s+=win(x+36,338,fl,true,(i+1)%5)+win(x+110,338,fl,true,(i+3)%5);
     s+=R(x+4,432,183,158,trim)+R(x+2,430,187,7,"#d9c49a")+R(x+16,440,159,20,"#00000024",2);
@@ -195,10 +186,10 @@ const neighborColors=[
 
 /* 12 windows across 4 main businesses: 8 have varied planters, 4 are open */
 const shopWinConfig=[
-  [[false,0,"#ff6f91"],[true,0,"#ff8fb0"]],                                       /* bakery lower */
-  [[true,1,"#78b5e8"],[false,0,"#ff8f3f"],[true,2,"#a892db"],[true,3,"#ff7aa8"]], /* groove upper+lower (no longer all orange) */
-  [[true,4,"#d94f5c"],[false,0,"#ffd1dc"]],                                       /* trattoria lower */
-  [[true,0,"#d667c9"],[true,2,"#b98ce0"],[false,0,"#d667c9"],[true,1,"#ff8fab"]]  /* florist upper+lower */
+  [[false,0,"#ff6f91"],[true,0,"#ff8fb0"]],
+  [[true,1,"#78b5e8"],[false,0,"#ff8f3f"],[true,2,"#a892db"],[true,3,"#ff7aa8"]],
+  [[true,4,"#d94f5c"],[false,0,"#ffd1dc"]],
+  [[true,0,"#d667c9"],[true,2,"#b98ce0"],[false,0,"#d667c9"],[true,1,"#ff8fab"]]
 ];
 
 const shops=[[15,190,"#f59a4e","#8a3d17","#ff6f91"],[208,150,"#ffc93c","#27345c","#ff8f3f"],[401,205,"#e85d5a","#6e1423","#ffd1dc"],[594,165,"#6fc7a4","#1f5c47","#d667c9"]];
@@ -217,7 +208,6 @@ shops.forEach(([x,top,wall,trim,fl],n)=>{
   }else{
     s+=win(x+36,312,wc[0][2],wc[0][0],wc[0][1])+win(x+110,312,wc[1][2],wc[1][0],wc[1][1]);
   }
-  /* Softly styled window canopies seated flush onto the lintels */
   for(const q of [x+36,x+110]){
     if(n===1){
       s+=R(q-6,301,58,6,"#00000022",1)+
@@ -233,111 +223,149 @@ shops.forEach(([x,top,wall,trim,fl],n)=>{
     }
     if(n===3)s+=[q-19,q+50].map(a=>R(a,309,14,80,"#1f5c47",2)+many(8,i=>R(a+2,314+i*9,10,3,"#ffffff38"))).join("");
   }
-  /* Shopfront with recessed wooden signboard, inner bevel & brass rivets */
-  const boardBg=["#3f2112","#1e2845","#4a111a","#163e30"][n];
-  s+=R(x+4,410,183,180,trim)+R(x+2,408,187,8,"#d9c49a")+
-     R(x+14,416,163,30,boardBg,3)+R(x+16,418,159,26,"#00000022",2)+
-     `<rect x="${x+16}" y="418" width="159" height="26" rx="2" fill="none" stroke="#d9c49a88" stroke-width="1"/>`+
-     C(x+22,424,1.5,"#e6cfa0")+C(x+169,424,1.5,"#e6cfa0")+C(x+22,438,1.5,"#e6cfa0")+C(x+169,438,1.5,"#e6cfa0");
+
+  /* Shopfront frame & unique signboard design per business */
+  s+=R(x+4,410,183,180,trim)+R(x+2,408,187,8,"#d9c49a");
+  if(n===0){
+    /* Sugar & Crumb: warm cream rounded bakery plaque */
+    s+=R(x+14,416,163,29,"#fff6e5",8)+`<rect x="${x+17}" y="419" width="157" height="23" rx="6" fill="none" stroke="#c87d44" stroke-width="1"/>`;
+  }else if(n===1){
+    /* The Groove Nook: dark vintage marquee sign with gold dots */
+    s+=R(x+12,416,167,29,"#19223b",2)+`<rect x="${x+14}" y="418" width="163" height="25" rx="1" fill="none" stroke="#e6c46a" stroke-width=".9"/>`+
+       C(x+22,430.5,2.2,"#e6c46a")+C(x+169,430.5,2.2,"#e6c46a");
+  }else if(n===2){
+    /* Trattoria Bella: arched terracotta/gold Italian signboard */
+    s+=P(`M${x+14} 445v-22q81 -12 163 0v22Z`,"#4a111a","#e8c878",1)+
+       P(`M${x+19} 442v-17q76 -9 153 0v17Z`,"none","#e8c87855",.7);
+  }else{
+    /* Petal & Stem: botanical sage sign with flanking leaf accents */
+    s+=R(x+14,416,163,29,"#184234",4)+`<rect x="${x+16}" y="418" width="159" height="25" rx="3" fill="none" stroke="#b9e0c6" stroke-width=".9"/>`+
+       P(`M${x+26} 431q4 -6 10 -2q-4 6 -10 2Z`,"#9fd6b0")+P(`M${x+165} 431q-4 -6 -10 -2q4 6 10 2Z`,"#9fd6b0");
+  }
+
+  /* Recessed display window + cleanly seated door */
   s+=R(x+12,480,116,100,"#d9c49a")+R(x+16,484,108,92,"url(#warm)")+R(x+16,484,108,12,"#0005")+R(x+16,484,8,92,"#0003")+R(x+12,578,116,12,"#00000055");
-  s+=R(x+134,472,46,118,"#d9c49a")+R(x+138,476,38,114,trim)+R(x+138,476,6,114,"#0006")+R(x+146,484,24,48,"url(#glass)")+R(x+146,540,24,40,"#00000030",2)+C(x+170,542,3,"#e8c878")+R(x+130,586,54,8,"#b9b0a2");
-  s+=R(x+6,474,179,14,"#00000044")+P(`M${x+14} 448H${x+177}L${x+190} 478H${x+1}Z`,trim)+many(6,i=>P(`M${x+27+i*27} 448h13l3 30h-15Z`,"#efe4cc"))+P(`M${x+14} 448H${x+177}L${x+190} 478H${x+1}Z`,"url(#side)")+P(`M${x+1} 478`+many(9,()=>"q10.5 14 21 0")+"Z",trim);
+  s+=R(x+133,472,46,118,"#d9c49a")+R(x+137,476,38,114,trim)+R(x+137,476,5,114,"#0005")+R(x+145,484,23,48,"url(#glass)")+R(x+145,540,23,40,"#00000028",2)+C(x+169,542,2.8,"#e8c878")+R(x+129,586,54,8,"#b9b0a2");
+
+  /* Unique awning / canopy silhouette per business */
+  s+=R(x+6,474,179,14,"#00000044");
+  if(n===0){
+    /* Sugar & Crumb: scalloped cream & cinnamon striped awning */
+    s+=P(`M${x+12} 448H${x+179}L${x+190} 478H${x+1}Z`,"#b85e2a")+many(6,i=>P(`M${x+25+i*27} 448h13l3 30h-15Z`,"#fff1db"))+P(`M${x+12} 448H${x+179}L${x+190} 478H${x+1}Z`,"url(#side)")+P(`M${x+1} 478`+many(9,()=>"q10.5 14 21 0")+"Z","#b85e2a");
+  }else if(n===1){
+    /* The Groove Nook: crisp straight-edge vintage navy awning with brass valance */
+    s+=P(`M${x+10} 448H${x+181}L${x+190} 475H${x+1}Z`,"#27345c")+many(5,i=>P(`M${x+28+i*30} 448h14l2 27h-15Z`,"#efe4cc"))+R(x+1,475,189,6,"#27345c")+R(x+1,479,189,2,"#e6c46a");
+  }else if(n===2){
+    /* Trattoria Bella: arched burgundy & ivory café awning */
+    s+=P(`M${x+10} 448H${x+181}L${x+190} 476H${x+1}Z`,"#6e1423")+many(6,i=>P(`M${x+24+i*27} 448h12l3 28h-14Z`,"#f8eee0"))+P(`M${x+1} 476`+many(9,()=>"q10.5 10 21 0")+"Z","#6e1423");
+  }else{
+    /* Petal & Stem: sage & cream botanical awning with pointed scallops */
+    s+=P(`M${x+10} 448H${x+181}L${x+190} 476H${x+1}Z`,"#1f5c47")+many(6,i=>P(`M${x+24+i*27} 448h12l3 28h-14Z`,"#eef7f0"))+P(`M${x+1} 476`+many(9,()=>"l10.5 11l10.5 -11")+"Z","#1f5c47");
+  }
 });
 
-/* Individualized vintage shop signage typography */
+/* Unique shop sign typography matching each custom signboard */
 const signs=[
-  {t:"Sugar &amp; Crumb",f:"Georgia,serif",sz:"14",ls:"0.8",c:"#fff5d6"},
-  {t:"THE GROOVE NOOK",f:"Trebuchet MS,sans-serif",sz:"11.5",ls:"1.6",c:"#f5e3b8"},
-  {t:"Trattoria Bella",f:"Palatino,Georgia,serif",sz:"14.5",ls:"0.6",c:"#ffecc4"},
-  {t:"Petal &amp; Stem",f:"Georgia,serif",sz:"14",ls:"1",c:"#e9f7ed"}
+  {t:"Sugar &amp; Crumb",f:"Georgia,serif",style:"italic",sz:"14",ls:"0.5",c:"#7a3210",sh:"none"},
+  {t:"THE GROOVE NOOK",f:"Trebuchet MS,sans-serif",style:"normal",sz:"10.8",ls:"1.5",c:"#f7e4b2",sh:"drop-shadow(0 1px 1px rgba(0,0,0,.6))"},
+  {t:"Trattoria Bella",f:"Palatino,Georgia,serif",style:"italic",sz:"15",ls:"0.5",c:"#ffecc4",sh:"drop-shadow(0 1px 1px rgba(0,0,0,.6))"},
+  {t:"Petal &amp; Stem",f:"Georgia,serif",style:"normal",sz:"13.5",ls:"0.9",c:"#eef9f1",sh:"drop-shadow(0 1px 1px rgba(0,0,0,.5))"}
 ];
 signs.forEach((sg,n)=>{
-  s+=`<text x="${110+n*193}" y="436" text-anchor="middle" font-family="${sg.f}" font-weight="700" font-size="${sg.sz}" letter-spacing="${sg.ls}" fill="${sg.c}" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))">${sg.t}</text>`;
+  s+=`<text x="${110+n*193}" y="435" text-anchor="middle" font-family="${sg.f}" font-style="${sg.style}" font-weight="700" font-size="${sg.sz}" letter-spacing="${sg.ls}" fill="${sg.c}" style="filter:${sg.sh}">${sg.t}</text>`;
 });
 const cut=s.length;
 
 /* Hero shop details wrapped so they hide when the city is dimmed */
 s+=`<g class="hero-details">`;
 
-/* Pendant lamp helper for authentic shop interior depth */
 const pendant=(x)=>P(`M${x} 484v10`,"none","#2b2520",1)+P(`M${x-7} 498Q${x} 490 ${x+7} 498Z`,"#3a3028")+E(x,498,5,1.8,"#ffe8b0");
 
-/* BAKERY: real interior wall + pendant lamp + realistic croissants, loaves, pretzels, basket & glass-domed cake */
+/* BAKERY: seated croissants, contained loaf scores, symmetric basket, clean cake & cupcake stands (no stray circle) */
 const croissant=(x,y)=>
-  E(x,y+4.5,10,2,"#00000028")+
-  P(`M${x-11} ${y+3}Q${x-10} ${y-5} ${x-4} ${y-6}Q${x} ${y-10} ${x+4} ${y-6}Q${x+10} ${y-5} ${x+11} ${y+3}Q${x+6} ${y+1} ${x+3} ${y+2}Q${x} ${y+4} ${x-3} ${y+2}Q${x-6} ${y+1} ${x-11} ${y+3}Z`,"#d48332","#7a3f1244",.5)+
-  P(`M${x-5} ${y-5}Q${x-3} ${y-1} ${x-4} ${y+2}M${x+5} ${y-5}Q${x+3} ${y-1} ${x+4} ${y+2}`,"none","#8a4a1855",.7)+
-  P(`M${x-2} ${y-6}Q${x} ${y-7} ${x+2} ${y-6}`,"none","#ffe3b3",1.2);
+  E(x,y+3,10,1.8,"#00000030")+
+  P(`M${x-10} ${y+2}Q${x-9} ${y-4} ${x-3.5} ${y-5}Q${x} ${y-8} ${x+3.5} ${y-5}Q${x+9} ${y-4} ${x+10} ${y+2}Q${x+5} ${y} ${x+2.5} ${y+1.5}Q${x} ${y+3} ${x-2.5} ${y+1.5}Q${x-5} ${y} ${x-10} ${y+2}Z`,"#d48332","#7a3f1244",.5)+
+  P(`M${x-4} ${y-4}Q${x-2.5} ${y-1} ${x-3} ${y+1.5}M${x+4} ${y-4}Q${x+2.5} ${y-1} ${x+3} ${y+1.5}`,"none","#8a4a1855",.7)+
+  P(`M${x-2} ${y-5}Q${x} ${y-6} ${x+2} ${y-5}`,"none","#ffe3b3",1.1);
 
 s+=R(31,484,108,92,"#593822")+R(31,484,108,68,"#7d5034")+R(31,552,108,24,"#b88c60")+pendant(68)+pendant(108)+
    R(31,508,108,4,"#52321e")+R(31,533,108,4,"#52321e")+
-   many(4,i=>croissant(47+i*26,502));
-/* Cross-scored sourdough boules */
-s+=many(3,i=>{const lx=46+i*18;return E(lx,531,9,2,"#00000028")+E(lx,527,8.5,6.8,"#b86d2a")+E(lx,525,6.5,4.2,"#cf843d")+P(`M${lx-4} 524q4 -3 8 0M${lx-2} 522l4 5`,"none","#ffe3b3",.9)});
-/* Twisted pretzels with inner holes & salt */
-s+=[104,126].map(px=>E(px,531,9,2,"#00000022")+P(`M${px} 522c-10 -6 -13 8 0 10c13 -2 10 -16 0 -10Z`,"none","#9c5319",2.8)+P(`M${px-5} 523l10 7M${px+5} 523l-10 7`,"none","#9c5319",1.8)+C(px-4,522,.8,"#fff")+C(px+3,524,.8,"#fff")).join("");
-/* Woven basket with realistic scored baguettes */
-s+=many(3,i=>P(`M${39+i*8} 570l${i*3-4} -26`,"none","#c88b3f",6.2)+P(`M${38+i*8} 550l3 -2M${38+i*8} 556l3 -2`,"none","#ffe3b3",1.1))+
-   P("M32 558h34l-4 17H36Z","#a36c38","#5a381d66",.7)+P("M32 563h33M34 568h29M41 558v17M51 558v17","none","#5a381d55",.8)+R(31,556,36,3,"#be8246",1);
-/* Two-tier frosted cake on pedestal stand with glass dome reflection + cupcakes */
-s+=P("M94 575v-6M82 575h24","none","#e8e0d4",2.8)+E(94,569,15,2.5,"#fff")+
-   R(81,556,26,13,"#f09eb0",2)+R(84,546,20,10,"#fff0e8",2)+
-   P("M81 558q3.5 6 6.5 0q3.5 7 6.5 0q3.5 6 6.5 0q3.5 6 6.5 0","none","#fff",1.6)+C(94,542.5,3.4,"#c0283e")+C(93,541.5,.9,"#ff99a8")+
-   P("M78 569Q78 534 94 534Q110 534 110 569Z","#ffffff1c","#ffffff55",.8)+
-   many(2,i=>{const cx=112+i*13;return P(`M${cx} 566h11l-2 10h-7Z`,"#6aa3b5","#3b687866",.6)+P(`M${cx+3} 566l.5 10M${cx+7} 566l-.5 10`,"none","#3b687855",.5)+E(cx+5.5,563,6.5,5,"#ffd2e0")+E(cx+5.5,559,4.2,3,"#ffe8f0")+C(cx+5.5,556,1.8,"#c0283e")})+
-   E(124,552,12,2.5,"#00000024")+E(124,549,12,4.5,"#d48d37")+P("M114 548l20 2M118 551l12 -5","none","#8a4d1c77",.8);
+   many(4,i=>croissant(47+i*26,505));
+/* Sourdough boules with contained scores inside loaf bounds */
+s+=many(3,i=>{const lx=46+i*18;return E(lx,532,8.5,1.8,"#00000028")+E(lx,528,8,6,"#b86d2a")+E(lx,526,6,3.8,"#cf843d")+P(`M${lx-3} 526q3 -2 6 0M${lx-1.5} 524l3 4`,"none","#ffe3b3",.8)});
+/* Twisted pretzels */
+s+=[104,126].map(px=>E(px,532,8.5,1.8,"#00000022")+P(`M${px} 523c-9 -5 -11 7 0 9c11 -2 9 -14 0 -9Z`,"none","#9c5319",2.6)+P(`M${px-4} 524l8 6M${px+4} 524l-8 6`,"none","#9c5319",1.6)+C(px-3,523,.7,"#fff")+C(px+3,525,.7,"#fff")).join("");
+/* Symmetric woven basket with baguettes */
+s+=many(3,i=>P(`M${41+i*8} 568l${i*2-2} -22`,"none","#c88b3f",5.8)+P(`M${40+i*8} 552l2.5 -1.5M${40+i*8} 557l2.5 -1.5`,"none","#ffe3b3",1))+
+   P("M33 558h32l-3 16H36Z","#a36c38","#5a381d66",.7)+P("M34 563h30M35 568h28M42 558v16M49 558v16M56 558v16","none","#5a381d55",.8)+R(32,556,34,3,"#be8246",1);
+/* Clean pedestal cake stand + separate cupcake tray (no stray overlapping circle) */
+s+=P("M88 575v-6M78 575h20","none","#e8e0d4",2.4)+E(88,569,13,2,"#fff")+
+   R(77,557,22,12,"#f09eb0",2)+R(80,548,16,9,"#fff0e8",2)+
+   P("M77 559q3 5 5.5 0q3 5.5 5.5 0q3 5 5.5 0q3 5 5.5 0","none","#fff",1.4)+C(88,545,2.8,"#c0283e")+C(87.2,544.2,.8,"#ff99a8")+
+   R(107,573,27,2.5,"#e8e0d4",1)+
+   many(2,i=>{const cx=109+i*12;return P(`M${cx} 564h9l-1.5 9h-6Z`,"#6aa3b5","#3b687866",.5)+P(`M${cx+3} 564l.4 9M${cx+6} 564l-.4 9`,"none","#3b687855",.5)+E(cx+4.5,562,5.5,4,"#ffd2e0")+E(cx+4.5,558.5,3.5,2.5,"#ffe8f0")+C(cx+4.5,556,1.4,"#c0283e")});
 
-/* RECORD SHOP: real interior wood wall + pendant lamp + grooved records + turntable + detailed radio + 3D crate & chalkboard */
+/* RECORD SHOP: smaller scaled turntable & radio centered neatly inside window + clean slatted crate & A-frame */
 s+=R(224,484,108,92,"#422a1b")+many(9,i=>R(227+i*12,484,1.5,92,"#00000028"))+pendant(276)+
    many(4,i=>{const rx=228+i*25;return R(rx+1,491,22,22,"#00000038",1)+R(rx,490,22,22,["#b5523b","#3f6f6a","#d7b56d","#6d4a72"][i],1)+
    C(rx+11,501,8,"#141114")+C(rx+11,501,6.2,"#2a2428")+C(rx+11,501,4.5,"#141114")+C(rx+11,501,2.6,"#f0dfb8")+P(`M${rx+6} 496q4 -3 8 0`,"none","#ffffff55",.8)+P(`M${rx+15} 506q-3 3 -7 1`,"none","#ffffff33",.7)})+
    R(224,514,108,4,"#2e1c11")+R(224,558,108,18,"#593822");
-s+=R(231,560,48,17,"#7a4a26",2)+R(229,557,52,5,"#a36a38",1)+R(236,565,38,8,"#5a3217",1)+C(255,569,2,"#d9a441")+R(233,576,5,3,"#3d2210")+R(272,576,5,3,"#3d2210")+
+/* Scaled-down turntable centered safely inside counter */
+s+=`<g transform="translate(230 555) scale(0.82) translate(-231 -560)">`+
+   R(231,560,48,17,"#7a4a26",2)+R(229,557,52,5,"#a36a38",1)+R(236,565,38,8,"#5a3217",1)+C(255,569,2,"#d9a441")+R(233,576,5,3,"#3d2210")+R(272,576,5,3,"#3d2210")+
    `<ellipse cx="250" cy="555" rx="18" ry="5" fill="#1b1719"/><ellipse cx="250" cy="555" rx="12" ry="3.3" fill="none" stroke="#55484c"/><ellipse cx="250" cy="555" rx="5" ry="1.6" fill="#b5523b"/>`+C(250,554.5,1,"#f0dfb8")+
    P("M273 558V546q0 -8 7 -12","none","#a9791f",5.5)+P("M274 538Q284 533 295 519L305 548Q291 540 281 540Z","#d9a441","#7a5a1c88",.8)+P("M279 538L297 524M280 539L300 536","none","#f6d488",.9)+
    `<ellipse cx="300" cy="533.5" rx="7" ry="15.5" transform="rotate(-19 300 533.5)" fill="#8a5f18" stroke="#f0c564" stroke-width="2"/>`+
-   P("M273 550q-6 -6 -12 -1l-3 6","none","#d8d8dc",1.8)+C(258,555,2,"#d8d8dc")+C(273,550,3,"#d9a441")+P("M231 568h-6v-7","none","#d9a441",2.2)+C(225,560,2.5,"#3d2210");
-/* Detailed tabletop radio */
-s+=P("M295 554v-5h26v5","none","#c8c8cc",1.8)+P("M318 554l8 -20","none","#d8d8dc",1.2)+C(326,534,1.5,"#eee")+
+   P("M273 550q-6 -6 -12 -1l-3 6","none","#d8d8dc",1.8)+C(258,555,2,"#d8d8dc")+C(273,550,3,"#d9a441")+`</g>`;
+/* Scaled-down tabletop radio safely inside counter */
+s+=`<g transform="translate(290 554) scale(0.8) translate(-287 -554)">`+
+   P("M295 554v-5h26v5","none","#c8c8cc",1.8)+P("M318 554l8 -20","none","#d8d8dc",1.2)+C(326,534,1.5,"#eee")+
    R(287,554,42,23,"#7c4c26",4)+R(289,556,38,19,"#9e6838",3)+
    R(292,559,14,13,"#2a1c14",1)+C(299,565.5,5.2,"#3d2b20")+many(3,i=>P(`M294 ${563+i*2.5}h10`,"none","#d7b56d",.7))+
    R(309,559,15,6,"#f6edd4",1)+P("M314 559v6","none","#c0362c",.9)+
-   C(312,570,2,"#d9a441")+C(319,570,2,"#d9a441");
-/* 3D front record crate & A-frame chalkboard */
-s+=E(246,628,38,3,"#00000028")+
-   many(8,i=>R(216+i*7,588+(i%3)*2,18,24,["#b5523b","#3f6f6a","#d7b56d","#6d4a72"][i%4],1)+R(216+i*7,588+(i%3)*2,18,2,"#ffffff40"))+
-   C(262,594,11,"#181517")+C(262,594,7.5,"#2e282c")+C(262,594,3,"#d7b56d")+
-   P("M212 604h68l-4 24h-60Z","#8c5e33","#4a2e1688",.8)+P("M212 604l6 24M274 604l-6 24","none","#0000002a",1.4)+P("M213 612h66M215 620h62","none","#4a2e1666",.8);
-s+=E(310,628,22,2.5,"#00000028")+P("M295 590l-8 38" ,"none","#4a2e16",2.4)+
-   P("M290 628l5 -38h30l5 38Z","#b58a58","#5a3a2066",.8)+R(297,594,26,26,"#1f2d28",1)+
-   C(310,605,7.5,"#f0dfb8")+C(310,605,5,"#1f2d28")+C(310,605,2,"#f0dfb8")+P("M301 616h18M304 619h12","none","#f0dfb8",1);
+   C(312,570,2,"#d9a441")+C(319,570,2,"#d9a441")+`</g>`;
+/* Real slatted wooden crate with records cleanly nested inside (no floating disc, no overflowing sides) */
+s+=E(246,628,34,2.8,"#00000028")+
+   R(218,595,56,16,"#2e1c11")+
+   many(6,i=>R(221+i*8,590+(i%2)*2,10,18,["#b5523b","#3f6f6a","#d7b56d","#6d4a72"][i%4],.8))+
+   P("M214 606h64l-3 21h-58Z","#8c5e33","#4a2e1688",.8)+
+   P("M215 613h62M216 620h60","none","#4a2e1677",.9)+
+   P("M214 606l5 21M278 606l-5 21","none","#00000028",1.2);
+/* Clean A-frame chalkboard with proper rear leg & no stray line */
+s+=E(310,628,20,2.5,"#00000028")+
+   P("M295 591l-5 37h4l5 -37Z","#6e4928")+
+   P("M294 628l4 -37h26l4 37Z","#b58a58","#5a3a2066",.8)+
+   R(299,595,24,24,"#1f2d28",1)+
+   C(311,605,6.8,"#f0dfb8")+C(311,605,4.4,"#1f2d28")+C(311,605,1.8,"#f0dfb8")+P("M302 615h18","none","#f0dfb8",1);
 
-/* ITALIAN RESTAURANT: warm bistro interior + brick-arched fireplace + draped tablecloth tables */
+/* ITALIAN RESTAURANT: proper wine rack with bottles & glasses (no floating lines), brick oven, 2 distinct draped tables */
 s+=R(417,484,108,92,"#5e3422")+R(417,484,108,68,"#7d4830")+pendant(448)+pendant(494)+
-   P("M421 502h100","none","#4a2d1b",2.8)+many(9,i=>R(425+i*11,490,5,12,["#2f5d3a","#6e1f2a"][i%2],1))+many(3,i=>P(`M${436+i*35} 505v7`,"none","#4a2d1b")+E(436+i*35,517,3,5,i%2?"#c0362c":"#f4ead5"));
-/* Brick-arched pizza oven/fireplace */
-s+=R(487,518,12,24,"#4f2f25")+P("M472 576v-36q21 -28 42 0v36Z","#8f3d28","#4a201677",.9)+
+   /* Framed wooden wine rack with seated bottles */
+   R(422,489,44,18,"#3d2417",1)+R(424,491,40,14,"#26160e")+
+   many(5,i=>R(426+i*7.5,493,5,11,["#2f5d3a","#6e1f2a"][i%2],1)+R(427.5+i*7.5,491,2,2,"#d7b56d"))+
+   /* Arched brick fireplace/pizza oven */
+   R(487,518,12,24,"#4f2f25")+P("M472 576v-36q21 -28 42 0v36Z","#8f3d28","#4a201677",.9)+
    P("M476 576v-32q17 -22 34 0v32Z","#a84b32","#f0d2a8",1.1)+
    P("M481 576v-26q12 -14 24 0v26Z","#1c0e0a")+
    E(493,572,10,3,"#ff551a")+P("M486 572q2 -16 7 -8q5 -12 7 8Z","#ff9922")+P("M490 572q2 -10 3 -5q3 -7 3 5Z","#ffe066")+
    P("M484 574h18M486 572l14 4","none","#4a2818",2.2)+
    P("M417 484h14q-2 38 -14 54ZM525 484h-14q2 38 14 54Z","#2f6b46");
-/* Interior clothed table */
-s+=P("M427 556h44l5 20q-27 6 -54 0Z","#f8f1e6","#a32f2f55",.7)+many(4,i=>R(431+i*10,557,5,17,"#c0362c88"))+
-   P("M436 560v14M458 560v14","none","#00000018",1.5)+
-   E(441,554,9,2.8,"#fff")+P("M436 553q5 -8 10 0","#f0b84a")+P("M458 556v-12l2 -3v-7h4v7l2 3v12Z","#4f7b3a")+R(459,548,6,7,"#d7b56d")+P("M451 556v-8","none","#fff",1.6)+E(451,545,2,3,"#ffd66b");
-/* Front bistro table with pleated tablecloth drape & grounded chairs */
+/* Interior clothed table #1 (soft pleated flowing tablecloth) */
+s+=P("M426 555h42q4 14 1 20q-10 3 -14 -2q-8 4 -16 -2q-7 5 -14 -1q-2 -6 1 -15Z","#faf3e8","#a32f2f44",.6)+
+   many(4,i=>P(`M${431+i*9} 556l${i%2?-1:1} 17`,"none","#c0362c77",2.2))+
+   E(440,554,8.5,2.5,"#fff")+P("M435 553q5 -7 10 0","#f0b84a")+P("M457 555v-11l2 -3v-6h3.5v6l2 3v11Z","#4f7b3a")+R(458,547,5.5,6.5,"#d7b56d");
+/* Front bistro table #2 (slightly wider, cream/burgundy flowing drape + grounded chairs) */
 s+=chair(427,1)+chair(491,-1)+E(471,626,18,2.5,"#00000028")+P("M471 585v39M458 625h26","none","#26262b",3.5)+
-   P("M445 578h52l5 16q-31 10 -62 0Z","#f8f1e6","#a32f2f55",.7)+many(5,i=>R(447+i*10,579,5,14,"#c0362c88"))+
-   P("M456 581v14M486 581v14","none","#00000018",1.8)+
+   P("M445 578h52q5 13 2 18q-12 5 -18 -2q-9 6 -18 0q-10 6 -18 -1q-3 -5 0 -15Z","#fff8f0","#7a1f2855",.6)+
+   many(5,i=>P(`M${449+i*9.5} 579l${i%2?-1.5:1.5} 15`,"none","#a32f2f77",2))+
    E(460,577,8,2.8,"#fff")+P("M455 576q5 -7 10 0","#f0b84a")+R(479,566,6,12,"#6e1f2a",2)+R(488,570,6,7,"#fff",2);
 
-/* FLORIST: cozy greenhouse wall + pendant lamp + hanging dried bundles + vases + watering can + outdoor tiered stand */
+/* FLORIST: cozy greenhouse wall + pendant lamp (removed lost top pink bundle), vases, watering can & tiered stand */
 const posy=(x,y,f,k)=>P(`M${x-k} ${y}q${k} -${k*2.2} ${k*2} 0Z`,"#4f8a45")+[[-.7,-.5],[0,-.55],[.7,-.5],[-.42,-.95],[.4,-1],[0,-1.4],[.05,-.15]].map(([a,b])=>P(`M${x} ${y}L${x+a*k} ${y+b*k}`,"none","#3f7d3f",1.2)+flower(x+a*k,y+b*k,f)).join("")+P(`M${x-k*.8} ${y}h${k*1.6}l-3 13h-${k*1.6-6}Z`,"#c9703f","#7a3f2266",.7);
 s+=R(610,484,108,92,"#3d5949")+R(610,484,108,68,"#527560")+pendant(664)+
    P("M612 520h104M612 548h104","none","#6b4a33",2.8)+
-   P("M624 484v10M664 484v12M704 484v9","none","#8c6a43",.9)+
-   E(624,498,5,8,"#d9a0b2")+E(664,500,6,9,"#e6c373")+E(704,497,5,7,"#a688c9")+
+   P("M664 484v12M704 484v9","none","#8c6a43",.9)+
+   E(664,500,6,9,"#e6c373")+E(704,497,5,7,"#a688c9")+
    many(3,i=>posy(630+i*34,506,["#ff8fab","#ffd23f","#b98ce0"][i],13))+
    P("M622 548h10l-2 -14h-6Z","#5d8aa8","#385a7366",.6)+flower(627,530,"#ff7aa8")+
    P("M694 548h12l-2 -10h-8Z","#d4874b","#7a462266",.6)+P("M706 542q6 -2 6 3q0 4 -6 2M694 542l-7 -6","none","#d4874b",1.4)+
@@ -360,10 +388,13 @@ s=s.slice(0,cut)+front+s.slice(cut);
 
 /* Top hero details hidden when dimmed */
 s+=`<g class="hero-details">`;
-s+=P("M18 405"+many(9,()=>"q10 12 21 0"),"none","#fff",1.3)+many(12,i=>P(`M${22+i*15} 409h11l-5 15Z`,["#ff6f91","#ffd23f","#3fa7d6"][i%3]));
-s+=P("M606 408q42 22 84 0t86 0","none","#3f7d3f",4.5)+many(34,i=>{const x=608+i*5,y=410+11*Math.abs(Math.sin((i*5/84)*Math.PI));return leaf(x-6,y,.6,i%2?"#5fa04a":"#3f7d3f")+(i%4==1?flower(x,y,i%8==1?"#ff7aa8":"#fff0f4"):"")});
+/* Refined evenly-spaced bakery bunting */
+s+=P("M18 404Q110 412 202 404","none","#f3e5cc",1.1)+
+   many(11,i=>{const px=24+i*15.5;const py=405.5+Math.sin((i/10)*Math.PI)*3.5;return P(`M${px} ${py}h10l-5 12Z`,["#ff6f91","#ffd23f","#3fa7d6"][i%3])});
+/* Florist garland kept neatly below the canopy top */
+s+=P("M606 416q42 16 84 0t86 0","none","#3f7d3f",4)+many(30,i=>{const x=608+i*5.6,y=417+8*Math.abs(Math.sin((i*5.6/84)*Math.PI));return leaf(x-5,y,.55,i%2?"#5fa04a":"#3f7d3f")+(i%4==1?flower(x,y+1,i%8==1?"#ff7aa8":"#fff0f4"):"")});
 
-/* Dimensional 3D hanging baskets between Sugar & Crumb/Groove Nook and Trattoria/Petal & Stem */
+/* Dimensional 3D hanging baskets */
 for(const x of [199,592]){
   s+=P(`M${x-14} 446h28M${x} 446v8M${x} 454l-17 26M${x} 454l17 26M${x} 454v26`,"none","#2b2b30",1.5)+
      E(x,480,19,5,"#402617")+
@@ -378,7 +409,7 @@ for(const x of [199,592]){
 
 s+=treeLeft(-80)+treeRight(848,"#ffb3c9");
 
-/* Refined organic overhanging blossom branch (delicate leaves & blossoms on tapering twigs, no blobs) */
+/* Refined organic overhanging blossom branch */
 s+=P("M1620 12C1380 42 1140 58 960 96C890 112 838 142 790 184C846 150 905 124 980 108C1160 72 1390 62 1620 44Z","#5e3d28")+
    P("M1110 74Q1040 102 978 124M982 102Q930 98 872 82M902 124Q870 156 836 176M1260 56Q1180 96 1110 118","none","#5e3d28",4)+
    P("M872 82Q852 74 838 78M978 124Q958 134 942 132M836 176Q820 186 808 184","none","#5e3d28",1.8);
