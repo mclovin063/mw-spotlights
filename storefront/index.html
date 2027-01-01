@@ -455,7 +455,7 @@ let timer=0,i=0;
 const set=(x,y,r)=>{stage.style.setProperty("--x",x+"px");stage.style.setProperty("--y",y+"px");stage.style.setProperty("--r",r+"px")};
 const wander=()=>{const w=stage.clientWidth,h=stage.clientHeight;set(w*[.3,.68,.4,.62][i%4],h*[.68,.62,.8,.75][i++%4],Math.max(57,w*.064))};
 const play=()=>{clearInterval(timer);wander();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(wander,2000)};
-const reveal=on=>{clearInterval(timer);stage.classList.toggle("open",on);btn.hidden=!on;if(!on)play()};
+const reveal=on=>{clearInterval(timer);stage.classList.toggle("open",on);btn.hidden=!on;if(!on)play();window.parent.postMessage({type:"mw-city-state",open:on},"*")};
 stage.addEventListener("pointermove",e=>{if(stage.classList.contains("open"))return;clearInterval(timer);set(e.clientX,e.clientY,Math.max(57,innerWidth*.078))});
 stage.addEventListener("click",()=>reveal(true));
 stage.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reveal(true)}});
