@@ -38,24 +38,6 @@ header p{
   opacity:.95;
   text-shadow:0 1px 8px rgba(0,0,0,.35);
 }
-.tap-hint{
-  margin-top:clamp(10px,1.5vh,14px);
-  padding:6px 14px;
-  border-radius:999px;
-  background:rgba(255,255,255,.16);
-  border:1px solid rgba(255,255,255,.35);
-  backdrop-filter:blur(6px);
-  font-size:clamp(11.5px,1vw,13px);
-  font-weight:700;
-  letter-spacing:.03em;
-  text-transform:uppercase;
-  color:#fff;
-  animation:hintPulse 2.2s ease-in-out infinite;
-  transition:opacity .35s ease;
-}
-.open + header .tap-hint{opacity:0}
-@keyframes hintPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.04);opacity:1}}
-
 button{
   position:fixed;
   right:clamp(16px,2.4vw,28px);
@@ -77,11 +59,9 @@ button[hidden]{display:none}
 .fall{animation:fall 11s linear infinite}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.55)}20%{opacity:.55}100%{opacity:0;transform:translate(36px,-105px) scale(2.1)}}
 @keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:1}50%{transform:translate(35px,170px) rotate(200deg)}100%{opacity:0;transform:translate(-20px,360px) rotate(420deg)}}
-@media(prefers-reduced-motion:reduce){.puff,.fall,.tap-hint{animation:none}}
+@media(prefers-reduced-motion:reduce){.puff,.fall{animation:none}}
 
-#stage .gray .hero-details,
-#stage .gray .grain-layer,
-#stage .gray .puff{display:none}
+#stage .gray .hero-details{display:none}
 #stage text{display:none}
 #stage.open .color text{display:inline}
 </style>
@@ -91,7 +71,6 @@ button[hidden]{display:none}
 <header>
   <h1>Local Business Spotlight</h1>
   <p>Discover the neighbors who bake, play, cook and bloom on our street.</p>
-  <span class="tap-hint" id="hint">Tap to reveal the street</span>
 </header>
 <button type="button" id="btn" hidden>Dim the city</button>
 <script>
@@ -119,6 +98,7 @@ const planter=(x,y,w,f,style=0)=>{
   }else if(style===3){
     plants=many(n,i=>{const px=x+8+i*13;return P(`M${px} ${y+2}q-7 -4 -8 -9q5 -2 8 9q3 -11 8 -9q-1 5 -8 9`,"#3e6b3d")+C(px,y-7,4.4,f)+C(px,y-7,2.4,"#ffffff55")+C(px,y-7,1.2,"#f7d972")});
   }else{
+    /* Trailing ivy that drapes organically over the window box */
     plants=many(n,i=>{const px=x+8+i*13;const drop=i%2===0?16:12;return P(`M${px} ${y+2}q-4 ${drop*.6} -1.5 ${drop}M${px} ${y+2}q4 ${drop*.5} 2.5 ${drop-2}`,"none","#3a6639",1.3)+E(px-1,y-2,4,3.2,"#52854b")+E(px-2,y+drop*.5,2.5,2,"#467342")+E(px+2,y+drop*.8,2.3,1.8,"#588a52")+C(px-1.5,y+8,1.7,f)+C(px,y-4,2.6,"#64995c")});
   }
   return `<g class="hero-details">`+R(x+1,y-1,w-2,4,"#3a2316")+plants+R(x,y,w,12,"#7a4c32",2)+R(x,y,w,3,"#9c6848")+R(x,y+11,w,1.5,"#4a2c1a")+`</g>`;
@@ -177,6 +157,7 @@ const treeRight=(x,fl)=>{
 
 let s=R(-3000,-3000,6800,3590,"url(#sky)");
 for(const [x,y,k] of [[-420,95,1],[60,130,.8],[560,85,1.1],[1040,140,.9]])s+=`<g transform="translate(${x} ${y}) scale(${k})" opacity=".72">`+[["#b192d0",4],["#e6cae2",-4]].map(([f,d])=>`<path d="M0 ${20+d}C8 ${d} 30 ${-4+d} 44 ${4+d}C52 ${-22+d} 92 ${-24+d} 104 ${d}C124 ${-10+d} 150 ${d} 150 ${10+d}C175 ${8+d} 190 ${18+d} 196 ${24+d}Q100 ${34+d} 0 ${20+d}Z" fill="${f}"/>`).join("")+"</g>";
+/* Darker dusk hills */
 [["#5f5a96",215,40],["#495280",265,30],["#36535c",315,22]].forEach(([f,y,a],n)=>{s+=P(`M-3000 ${y}`+many(20,i=>`C${-2900+i*340+n*90} ${y-a*2} ${-2760+i*340+n*90} ${y+a} ${-2660+i*340+n*90} ${y}`)+"V600H-3000Z",f)});
 
 const neighborColors=[
@@ -189,6 +170,7 @@ const neighborColors=[
   for(let i=0;i<8;i++){
     const x=d<0?15-193*(i+1):787+193*i;
     const top=[288,255,308,244][i%4];
+    /* Break symmetry on the right side by offsetting palette and awning trims */
     const ci=(d>0?i+2:i)%4;
     const [wall,trim,fl]=neighborColors[ci];
     const awningAlt=d>0?["#4a5a6a","#8a4b3c","#3d6b58","#5c4d7a"][i%4]:trim;
@@ -240,12 +222,14 @@ shops.forEach(([x,top,wall,trim,fl],n)=>{
          R(q-9,301,64,3,"#1e294a",1);
     }
     if(n===2){
+      /* Lighter, thinner cream lintels to unify Trattoria Bella with neighbors */
       s+=R(q-6,301,58,4,"#0000001e",1)+
          P(`M${q-7} 302H${q+53}L${q+48} 293H${q-2}Z`,"#f6f1e6","#00000022",.6)+
          P(`M${q+6} 302L${q+8} 293M${q+23} 302V293M${q+40} 302L${q+38} 293`,"none","#0000001e",.6)+
          R(q-8,301,62,2.5,"#d8ccb8",1);
     }
     if(n===3){
+      /* Softer pink louvered shutters with subtle hinges */
       s+=[q-19,q+50].map((a,si)=>R(a,309,14,80,"#c47491",2)+many(8,i=>R(a+2,314+i*9,10,3,"#ffffff55"))+R(si?a-1:a+13,322,2,5,"#3d3538")+R(si?a-1:a+13,372,2,5,"#3d3538")).join("");
     }
   }
@@ -260,6 +244,7 @@ shops.forEach(([x,top,wall,trim,fl],n)=>{
     s+=P(`M${x+16} 446v-20q79 -18 159 0v20Z`,"#fff8eb","#23262e",2)+
        P(`M${x+21} 443v-15q74 -14 149 0v15Z`,"none","#c95c34",1);
   }else{
+    /* Balanced symmetrical dots flanking Petal & Stem */
     s+=P(`M${x+14} 422q81 -6 163 0l-6 23q-75 -5 -151 0Z`,"#f4faf5","#b55d7c",1.5)+
        C(x+25,431,3.5,"#d97a98")+C(x+25,431,1.4,"#ffe27a")+
        C(x+166,431,3.5,"#d97a98")+C(x+166,431,1.4,"#ffe27a");
@@ -301,7 +286,7 @@ const croissant=(x,y)=>
   P(`M${x-4} ${y-4}Q${x-2.5} ${y-1} ${x-3} ${y+1.5}M${x+4} ${y-4}Q${x+2.5} ${y-1} ${x+3} ${y+1.5}`,"none","#8a4a1855",.7)+
   P(`M${x-2} ${y-5}Q${x} ${y-6} ${x+2} ${y-5}`,"none","#ffe3b3",1.1);
 
-/* Sugar & Crumb */
+/* Sugar & Crumb: warmer, lighter interior wall so pastries pop */
 s+=R(31,484,108,92,"#6e4429")+R(31,484,108,68,"#996643")+R(31,484,108,68,"url(#bakeryGlow)")+R(31,552,108,24,"#c2976b")+pendant(68)+pendant(108)+
    R(31,508,108,4,"#5e3a23")+R(31,533,108,4,"#5e3a23")+
    many(4,i=>croissant(47+i*26,505));
@@ -344,7 +329,7 @@ s+=E(310,628,21,2.8,"#00000033")+
    R(299,595,24,24,"#1f2d28",1)+
    C(311,605,6.8,"#f0dfb8")+C(311,605,4.4,"#1f2d28")+C(311,605,1.8,"#f0dfb8")+P("M302 615h18","none","#f0dfb8",1);
 
-/* Trattoria Bella */
+/* Trattoria Bella: lighter wine-rack wall & nudged interior table */
 s+=R(417,484,108,92,"#6a3d28")+R(417,484,108,68,"#8c5238")+pendant(448)+pendant(494)+
    R(422,489,44,18,"#4f301e",1)+R(424,491,40,14,"#362115")+
    many(5,i=>R(426+i*7.5,493,5,11,["#3b7349","#8c2b38"][i%2],1)+R(427.5+i*7.5,491,2,2,"#d7b56d"))+
@@ -354,6 +339,7 @@ s+=R(417,484,108,92,"#6a3d28")+R(417,484,108,68,"#8c5238")+pendant(448)+pendant(
    E(493,572,10,3,"#ff551a")+P("M486 572q2 -16 7 -8q5 -12 7 8Z","#ff9922")+P("M490 572q2 -10 3 -5q3 -7 3 5Z","#ffe066")+
    P("M484 574h18M486 572l14 4","none","#4a2818",2.2)+
    P("M417 484h14q-2 38 -14 54ZM525 484h-14q2 38 14 54Z","#23262e");
+/* Interior table nudged 6px left to separate from exterior bistro set */
 s+=P("M420 555h40q4 14 1 20q-10 3 -14 -2q-8 4 -15 -2q-7 5 -13 -1q-2 -6 1 -15Z","url(#check)","#8f242444",.6)+
    P("M428 556q-1 9 -2 17M447 556q2 10 1 17","none","#00000018",1.4)+
    E(434,554,8,2.4,"#fff")+P("M429 553q5 -7 10 0","#f0b84a")+P("M450 555v-11l2 -3v-6h3.5v6l2 3v11Z","#4f7b3a")+R(451,547,5.5,6.5,"#d7b56d");
@@ -362,7 +348,7 @@ s+=chair(427,1)+chair(491,-1)+E(471,626,19,2.8,"#00000033")+P("M471 585v39M458 6
    P("M455 579q-2 10 -1 16M471 579q0 9 0 17M487 579q2 9 1 16","none","#00000018",1.6)+
    E(460,577,8,2.8,"#fff")+P("M455 576q5 -7 10 0","#f0b84a")+R(479,566,6,12,"#6e1f2a",2)+R(488,570,6,7,"#fff",2);
 
-/* Petal & Stem */
+/* Petal & Stem: varied bouquet heights & loose leaves */
 const posy=(x,y,f,k)=>P(`M${x-k} ${y}q${k} -${k*2.2} ${k*2} 0Z`,"#4f8a45")+leaf(x-k*1.1,y-k*.7,.48,"#3d7c3f")+leaf(x+k*.6,y-k*.9,.45,"#588a52")+[[-.7,-.5],[0,-.55],[.7,-.5],[-.42,-.95],[.4,-1],[0,-1.4],[.05,-.15]].map(([a,b])=>P(`M${x} ${y}L${x+a*k} ${y+b*k}`,"none","#3f7d3f",1.2)+flower(x+a*k,y+b*k,f)).join("")+P(`M${x-k*.8} ${y}h${k*1.6}l-3 13h-${k*1.6-6}Z`,"#c9703f","#7a3f2266",.7);
 s+=R(610,484,108,92,"#3d5949")+R(610,484,108,68,"#527560")+pendant(664)+
    P("M612 520h104M612 548h104","none","#6b4a33",2.8)+
@@ -389,6 +375,7 @@ const front=R(-3000,590,6800,40,"#b9a796")+slabs+R(-3000,630,6800,8,"#e4dfd5")+R
 s=s.slice(0,cut)+front+s.slice(cut);
 
 s+=`<g class="hero-details">`;
+/* Sugar & Crumb bunting lowered slightly with breathing room below sign bar */
 s+=P("M18 400Q110 409 202 400","none","#f3e5cc",1.1)+
    many(11,i=>{const px=24+i*15.5;const py=401.5+Math.sin((i/10)*Math.PI)*4;return P(`M${px} ${py}h9l-4.5 11Z`,["#ff6f91","#ffd23f","#3fa7d6"][i%3])});
 s+=P("M604 449q42 7 85 0t88 0","none","#1e3d2444",5.5)+
@@ -396,6 +383,7 @@ s+=P("M604 449q42 7 85 0t88 0","none","#1e3d2444",5.5)+
    P("M606 446q42 7 85 0t86 0","none","#63a64b",1.3)+
    many(24,i=>{const x=608+i*7.1,y=447+3.5*Math.sin((i/23)*Math.PI*2);return leaf(x-4,y,.55,i%2?"#4c8e43":"#2f6636")+(i%5===2?flower(x,y+1,i%10===2?"#ff9ebb":"#fff0f4"):"")});
 
+/* Hanging flower baskets nudged clear of Groove Nook awning corner */
 for(const x of [193,592]){
   s+=P(`M${x-12} 446h24M${x} 446v8M${x} 454l-15 24M${x} 454l15 24M${x} 454v24`,"none","#2b2b30",1.4)+
      E(x,478,17,4.5,"#402617")+
@@ -410,6 +398,7 @@ for(const x of [193,592]){
 
 s+=treeLeft(-80)+treeRight(848,"#ffb3c9");
 
+/* Softer, slightly lower top-right blossom branch */
 s+=`<g opacity=".9" transform="translate(12 10)">`+
    P("M1620 12C1380 42 1140 58 960 96C890 112 838 142 790 184C846 150 905 124 980 108C1160 72 1390 62 1620 44Z","#6b4b38")+
    P("M1110 74Q1040 102 978 124M982 102Q930 98 872 82M902 124Q870 156 836 176M1260 56Q1180 96 1110 118","none","#6b4b38",4)+
@@ -420,7 +409,8 @@ for(const [x,y] of [[796,180],[848,166],[868,84],[892,130],[925,112],[968,100],[
 }
 s+=`</g></g>`;
 
-s+=`<rect class="grain-layer" x="-3000" y="-3000" width="6800" height="6000" filter="url(#grain)" opacity=".5"/>`;
+s+=`<rect x="-3000" y="-3000" width="6800" height="6000" filter="url(#grain)" opacity=".5"/>`;
+/* Soft blurred organic smoke puffs */
 const smokeCloud=(cx,cy,d)=>`<g class="puff" style="animation-delay:-${d}s" filter="url(#smokeBlur)">${E(cx,cy,10,7,"#f4eefa")}${E(cx+7,cy-4,8,6,"#f4eefa")}${E(cx-6,cy-2,7,5.5,"#e6dff0")}</g>`;
 s+=many(5,i=>smokeCloud(355,72,i*1.1));
 s+=many(4,i=>smokeCloud(549,136,i*1.35));
@@ -428,7 +418,7 @@ s+=many(26,i=>{const x=i%2?-80+rnd()*120:770+rnd()*140,y=i%2?360+rnd()*80:90+rnd
 
 const defs=`<defs>
 <pattern id="check" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff6eb"/><rect width="4" height="4" fill="#c0362c"/><rect x="4" y="4" width="4" height="4" fill="#c0362c"/></pattern>
-<filter id="grain"><feTurbulence baseFrequency=".75" numOctaves="1"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .35 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="grain"><feTurbulence baseFrequency=".75" numOctaves="2"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .15 0 0 0 .35 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 <filter id="smokeBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b3878"/><stop offset=".3" stop-color="#5854a8"/><stop offset=".55" stop-color="#9c75bf"/><stop offset="1" stop-color="#e4a4c2"/></linearGradient>
 <linearGradient id="duskTint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25285a" stop-opacity=".18"/><stop offset=".55" stop-color="#25285a" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
@@ -441,7 +431,7 @@ const defs=`<defs>
 <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
 </defs>`;
 
-const stage=document.getElementById("stage"),btn=document.getElementById("btn"),hint=document.getElementById("hint");
+const stage=document.getElementById("stage"),btn=document.getElementById("btn");
 let raf=0;
 function draw(){
   const w=stage.clientWidth,h=stage.clientHeight,top=document.querySelector("header").offsetHeight-10;
@@ -463,14 +453,11 @@ addEventListener("resize",()=>{cancelAnimationFrame(raf);raf=requestAnimationFra
 document.fonts.ready.then(draw);
 
 let timer=0,i=0;
-const radius=()=>innerWidth<600?Math.max(38,innerWidth*.085):Math.max(57,innerWidth*.078);
 const set=(x,y,r)=>{stage.style.setProperty("--x",x+"px");stage.style.setProperty("--y",y+"px");stage.style.setProperty("--r",r+"px")};
-const wander=()=>{const w=stage.clientWidth,h=stage.clientHeight;set(w*[.3,.68,.4,.62][i%4],h*[.68,.62,.8,.75][i++%4],innerWidth<600?Math.max(38,w*.085):Math.max(57,w*.064))};
+const wander=()=>{const w=stage.clientWidth,h=stage.clientHeight;set(w*[.3,.68,.4,.62][i%4],h*[.68,.62,.8,.75][i++%4],Math.max(57,w*.064))};
 const play=()=>{clearInterval(timer);wander();if(!matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(wander,2000)};
-const reveal=on=>{clearInterval(timer);stage.classList.toggle("open",on);btn.hidden=!on;if(hint)hint.style.opacity=on?"0":"";if(!on)play();window.parent.postMessage({type:"mw-city-state",open:on},"*")};
-
-stage.addEventListener("pointermove",e=>{if(stage.classList.contains("open"))return;clearInterval(timer);set(e.clientX,e.clientY,radius())});
-stage.addEventListener("pointerdown",e=>{if(stage.classList.contains("open"))return;clearInterval(timer);set(e.clientX,e.clientY,radius())});
+const reveal=on=>{clearInterval(timer);stage.classList.toggle("open",on);btn.hidden=!on;if(!on)play();window.parent.postMessage({type:"mw-city-state",open:on},"*")};
+stage.addEventListener("pointermove",e=>{if(stage.classList.contains("open"))return;clearInterval(timer);set(e.clientX,e.clientY,Math.max(57,innerWidth*.078))});
 stage.addEventListener("click",()=>reveal(true));
 stage.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reveal(true)}});
 btn.addEventListener("click",()=>reveal(false));
