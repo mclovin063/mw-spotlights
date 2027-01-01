@@ -439,10 +439,10 @@ function draw(){
     let body;
     if(w<600&&h>w){
       const th=(h-top)/2;
-      body=`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0,0,w,h,"#8f9fc2")}</svg>`+[0,1].map(i=>`<svg x="0" y="${top+i*th}" width="${w}" height="${th}" viewBox="${i?395:5} 195 400 450" preserveAspectRatio="xMidYMax slice">${s}</svg>`).join("");
+      body=`<svg x="0" y="0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${R(0,0,w,h,"#8f9fc2")}</svg>`+[0,1].map(i=>`<svg x="0" y="${top+i*th}" width="${w}" height="${th}" viewBox="${i?395:5} 150 400 495" preserveAspectRatio="xMidYMax slice">${s}</svg>`).join("");
       return `<svg class="${c}" viewBox="0 0 ${w} ${h}">${defs}${body}</svg>`;
     }
-    const k=Math.min(w/760,(h-top)/550);
+    const k=Math.min(w/760,(h-top)/760);
     return `<svg class="${c}" viewBox="${400-w/k/2} ${690-h/k} ${w/k} ${h/k}">${defs}${s}</svg>`;
   };
   const fix=(c)=>art(c).replace(/url\(#(\w+)\)/g,`url(#$1${c})`).replace(/id="(\w+)"/g,`id="$1${c}"`);
